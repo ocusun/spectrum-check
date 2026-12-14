@@ -1206,3 +1206,712 @@ dialog .comparison {
     transition: none !important;
   }
 }
+
+/* Optional follow-ups and the report for a single base assessment */
+.discover {
+  color: #5e3acb;
+}
+.report-nav {
+  display: flex;
+  align-items: center;
+  border-radius: 40px;
+  width: fit-content;
+  background: #eeeae3;
+  padding: 5px;
+  gap: 4px;
+  margin: 0 auto 30px;
+}
+.report-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 30px;
+  padding: 11px 26px;
+  color: #514c59;
+}
+.report-nav [aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+.report-nav b {
+  background: #cbbdff;
+  color: var(--ink);
+  border-radius: 18px;
+  min-width: 21px;
+  padding: 0 6px;
+  font: 750 14px/21px Outfit;
+}
+.next-step,
+.module-choice,
+.deep-item summary {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+}
+.next-step,
+.module-choice {
+  background: white;
+  border: var(--line);
+  border-radius: 20px;
+  padding: 23px;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.next-step {
+  background: #fff0bc;
+  padding: 20px 28px;
+}
+.next-step strong,
+.module-choice strong,
+.deep-item strong {
+  display: block;
+  font-size: 21px;
+}
+.next-step small,
+.module-choice small,
+.deep-item small,
+.deep-head small {
+  font-size: 15px;
+  font-weight: 700;
+  color: #544d60;
+  display: block;
+}
+.next-step small {
+  margin-top: 4px;
+}
+.next-step > .icon,
+.module-choice > .icon,
+.deep-item summary > .icon {
+  margin-left: auto;
+}
+.next-step > .icon {
+  width: 28px;
+  height: 28px;
+}
+.topic-badge,
+.deep-item summary img {
+  width: 54px;
+  height: 54px;
+  flex: none;
+}
+.revisit {
+  margin-top: 26px;
+  color: #5e3acb;
+}
+.revisit button {
+  margin: 0 8px;
+  padding-block: 5px;
+}
+.records .history-count {
+  font-weight: 800;
+  color: #5e3acb;
+}
+.deep-head,
+.report-tools,
+.all-done {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+.deep-head {
+  margin: 36px 0 22px;
+}
+.deep-head h1 {
+  font-size: 38px;
+  margin-top: 6px;
+}
+.deep-progress {
+  font-size: 15px;
+  font-weight: 700;
+  min-width: 165px;
+}
+.deep-progress span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: end;
+}
+.deep-progress b {
+  font: 800 18px Outfit;
+  color: #5d39c7;
+}
+.deep-progress progress {
+  display: block;
+  width: 100%;
+  height: 11px;
+  appearance: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  margin-top: 6px;
+  background: white;
+  overflow: hidden;
+}
+.deep-progress progress::-webkit-progress-bar {
+  background: white;
+}
+.deep-progress progress::-webkit-progress-value {
+  background: #987afa;
+}
+.deep-progress progress::-moz-progress-bar {
+  background: #987afa;
+}
+.spotlight {
+  display: flex;
+  gap: 35px;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 4px 5px var(--ink);
+  padding: 34px 42px;
+}
+.spotlight .tag {
+  background: #ffe184;
+  font-size: 14px;
+}
+.spotlight img {
+  width: 30%;
+  max-width: 250px;
+  height: auto;
+  transform: rotate(3deg);
+}
+.spotlight h2 {
+  margin: 13px 0 7px;
+  font-size: 31px;
+}
+.spotlight p {
+  font-size: 18px;
+  max-width: 540px;
+  line-height: 1.6;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.spot-actions {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-top: 23px;
+}
+.spot-actions small {
+  font-size: 15px;
+  font-weight: 700;
+}
+.spot-actions .primary {
+  min-height: 52px;
+  font-size: 17px;
+}
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.module-choice {
+  gap: 17px;
+  align-items: start;
+  line-height: 1.5;
+}
+.module-choice > .icon {
+  margin-top: 16px;
+}
+.module-choice strong {
+  margin-top: 3px;
+}
+.module-choice span span {
+  display: block;
+  color: #544f59;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.module-choice small {
+  font-size: 14px;
+  color: #6442c9;
+}
+.module-choice.finished {
+  background: #effaf5;
+}
+.module-choice.finished small {
+  color: #126042;
+}
+@media (hover: hover) {
+  .module-choice:hover,
+  .next-step:hover {
+    box-shadow: 3px 4px var(--ink);
+    transform: translate(-1px, -2px);
+  }
+  .module-choice:hover {
+    background: var(--lilac);
+  }
+  .deep-item summary:hover strong,
+  .discover:hover {
+    color: #5e3acb;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.report-tools {
+  margin-bottom: 23px;
+}
+.report-tools .outlined {
+  font-size: 15px;
+}
+.report-page .next-step {
+  margin-bottom: 22px;
+}
+.deep-item {
+  margin: 0 0 17px;
+  padding: 0;
+  overflow: clip;
+  scroll-margin-top: 20px;
+}
+.deep-item summary {
+  padding: 23px 29px;
+  cursor: pointer;
+  list-style: none;
+}
+.deep-item summary::-webkit-details-marker {
+  display: none;
+}
+.deep-item summary > .icon {
+  transform: rotate(90deg);
+  width: 23px;
+  height: 23px;
+}
+.deep-item[open] summary > .icon {
+  transform: rotate(-90deg);
+}
+.deep-item[open] summary {
+  background: #f0ebff;
+}
+.deep-item summary strong {
+  font-size: 23px;
+  margin-top: 4px;
+}
+.item-content {
+  padding: 24px 29px;
+}
+.takeaway {
+  font-weight: 800;
+  color: var(--ink);
+  font-size: 20px;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+}
+.dimension-grid,
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px;
+  margin-top: 23px;
+}
+.dimension h4,
+.summary-grid h4 {
+  font-size: 18px;
+}
+.dimension h4,
+.summary-grid > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dimension h4 span {
+  color: #5b3ac7;
+}
+.dimension + .dimension h4 span {
+  color: #14614b;
+}
+.score-line {
+  height: 12px;
+  margin: 10px 0 12px;
+  background: #edeaf1;
+  border-radius: 20px;
+}
+.score-line i {
+  display: block;
+  background: #9a7af6;
+  height: 100%;
+  border-radius: inherit;
+}
+.dimension + .dimension .score-line i {
+  background: #55c99a;
+}
+.try {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.try b {
+  color: var(--ink);
+  font-weight: 850;
+  margin-right: 4px;
+}
+.reflection {
+  margin-top: 22px;
+  background: #fff4d3;
+  border-radius: 15px;
+  padding: 18px 20px;
+}
+.reflection strong {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.item-content button {
+  margin: 20px 0 0;
+  color: #5e3acb;
+  font-size: 15px;
+}
+.summary-grid h4 {
+  margin-bottom: 8px;
+}
+.summary-grid > div > div {
+  font-size: 15px;
+  padding: 7px 0;
+  border-top: 1px solid #dedbe4;
+}
+.together-note {
+  margin: 23px 0;
+}
+.together-note p {
+  margin-top: 7px;
+}
+.deep-view > .footnote {
+  margin-top: 25px;
+}
+@media (max-width: 800px) {
+  .report-nav {
+    width: 100%;
+    gap: 1px;
+    margin-bottom: 22px;
+  }
+  .report-nav button {
+    flex: 1;
+    padding: 10px 1px;
+    font-size: 15px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .report-nav b {
+    font-size: 12px;
+    line-height: 18px;
+    min-width: 18px;
+    padding: 0 4px;
+  }
+  .next-step,
+  .module-choice,
+  .deep-item summary {
+    gap: 13px;
+    padding: 18px;
+  }
+  .next-step strong,
+  .module-choice strong,
+  .deep-item summary strong {
+    font-size: 19px;
+  }
+  .next-step small,
+  .deep-item small,
+  .deep-head small {
+    font-size: 14px;
+  }
+  .topic-badge,
+  .deep-item summary img {
+    width: 46px;
+    height: 46px;
+  }
+  .next-step > .icon {
+    width: 21px;
+    height: 21px;
+  }
+  .deep-head {
+    margin: 26px 0 20px;
+    gap: 10px;
+  }
+  .deep-head h1 {
+    font-size: 29px;
+  }
+  .deep-progress {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 16px;
+    font-size: 14px;
+  }
+  .deep-progress b {
+    font-size: 16px;
+  }
+  .deep-progress progress {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    height: 9px;
+  }
+  .spotlight {
+    padding: 24px;
+    position: relative;
+  }
+  .spotlight img {
+    width: 72px;
+    position: absolute;
+    top: 11px;
+    right: 14px;
+  }
+  .spotlight .tag {
+    font-size: 13px;
+  }
+  .spotlight h2 {
+    margin-top: 19px;
+    font-size: 24px;
+  }
+  .spotlight p {
+    font-size: 16px;
+  }
+  .spot-actions {
+    gap: 14px;
+    margin-top: 19px;
+  }
+  .spot-actions .primary {
+    font-size: 16px;
+    min-height: 47px;
+    padding-inline: 18px;
+  }
+  .spot-actions small {
+    font-size: 13px;
+  }
+  .module-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .module-choice span span {
+    font-size: 15px;
+  }
+  .deep-view .section-head .caption {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .report-tools {
+    gap: 10px;
+  }
+  .report-tools .outlined {
+    font-size: 14px;
+    min-height: 39px;
+  }
+  .item-content {
+    padding: 20px;
+  }
+  .takeaway {
+    font-size: 18px;
+  }
+  .dimension-grid,
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 23px;
+  }
+  .dimension p {
+    font-size: 15px;
+  }
+  .reflection {
+    padding: 15px;
+    font-size: 15px;
+  }
+  .reflection strong {
+    font-size: 16px;
+  }
+}
+@media (max-width: 500px) {
+  .top .brand {
+    font-size: 20px;
+  }
+  .top nav {
+    gap: 14px;
+  }
+  .top nav .outlined {
+    padding: 0 11px;
+  }
+  .report-nav button {
+    font-size: 14px;
+  }
+  .report-nav button:last-child {
+    flex: 1.2;
+  }
+  .spot-actions {
+    flex-wrap: wrap;
+  }
+  .deep-view .section-head {
+    gap: 6px;
+  }
+  .deep-view .section-head h2 {
+    font-size: 22px;
+  }
+  .follow-up .tag {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .follow-up .progress-row > span:last-child {
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .next-step small {
+    font-size: 13px;
+  }
+  .next-step,
+  .module-choice,
+  .deep-item summary {
+    gap: 11px;
+    padding: 16px;
+  }
+}
+@media (max-width: 385px) {
+  .top .brand {
+    font-size: 18px;
+  }
+  .top .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .top nav {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .top nav .outlined {
+    padding: 0 9px;
+  }
+  .top nav .outlined .icon {
+    display: none;
+  }
+  .report-nav button {
+    font-size: 13px;
+  }
+  .spotlight {
+    padding: 20px;
+  }
+  .spot-actions .primary {
+    font-size: 15px;
+    min-height: 44px;
+    padding-inline: 13px;
+  }
+  .spot-actions {
+    gap: 10px;
+  }
+  .spotlight h2 {
+    font-size: 22px;
+  }
+  .module-choice .topic-badge {
+    width: 39px;
+    height: 39px;
+  }
+  .next-step strong,
+  .module-choice strong,
+  .deep-item summary strong {
+    font-size: 17px;
+  }
+  .deep-head h1 {
+    font-size: 27px;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body {
+    background: white;
+    font-size: 11pt;
+    display: block;
+  }
+  .wrap {
+    width: 100%;
+    max-width: none;
+  }
+  nav,
+  .report-nav,
+  footer,
+  .report-tools,
+  .report-page button,
+  .report-page .actions,
+  .deep-item summary > .icon,
+  #status {
+    display: none;
+  }
+  .top {
+    padding-top: 0;
+    padding-bottom: 14px;
+  }
+  .deep-head {
+    margin: 0 0 17px;
+  }
+  .deep-head h1 {
+    font-size: 25px;
+  }
+  .deep-item,
+  .together-note {
+    break-inside: avoid;
+  }
+  .deep-item summary,
+  .item-content {
+    padding: 13px 17px;
+  }
+  .deep-item summary strong,
+  .takeaway {
+    font-size: 17px;
+  }
+  .dimension-grid,
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 16px;
+  }
+  .score-line,
+  .reflection,
+  .deep-item summary,
+  .together-note {
+    print-color-adjust: exact;
+  }
+  .dimension-grid p,
+  .summary-grid > div > div,
+  .reflection {
+    font-size: 13px;
+  }
+  .report-page .notice {
+    display: none;
+  }
+}
+.report-page .together-note {
+  margin-bottom: 18px;
+}
+@media print {
+  .report-page > .footnote {
+    margin-top: 9px;
+    font-size: 12px;
+    break-before: avoid;
+  }
+  .report-page .together-note {
+    padding: 16px;
+    margin: 12px 0;
+  }
+  .report-page .together-note h3 {
+    font-size: 17px;
+  }
+  .report-page .together-note p {
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .report-page .deep-item {
+    margin: 0 0 11px;
+  }
+  .report-page .base-scores {
+    break-after: avoid;
+  }
+  .report-page .dimension-grid {
+    gap: 30px;
+  }
+  .report-page .item-content {
+    padding-block: 9px 14px;
+  }
+  .report-page .summary-grid > div > div {
+    padding-block: 5px;
+  }
+}

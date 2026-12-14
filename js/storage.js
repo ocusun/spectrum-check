@@ -4,6 +4,19 @@ const HISTORY_KEY = 'spectrum-check:history:v1'
 const HISTORY_LIMIT = 50
 const DAY = 86_400_000
 const REF_VERSION = 1
+const DEEP_IDS = new Set([
+  'energy',
+  'planning',
+  'empathy',
+  'recovery',
+  'creativity',
+  'romance',
+  'work',
+  'emotions',
+  'communication',
+  'motivation',
+  'family',
+])
 
 function validScores(values, count) {
   return (
@@ -53,22 +66,44 @@ export function decodeRef(str) {
   return data && encodeRef(data) === str ? data : null
 }
 
+function validTime(at) {
+  return Number.isSafeInteger(at) && at >= 0 && at <= 8_640_000_000_000_000
+}
+
+function deepEntry(value) {
+  if (!validScores(value?.scores, 2) || !validTime(value.at)) return null
+  return { scores: [...value.scores], at: value.at }
+}
+
 // Rebuild a closed data shape even when storage was edited by another page.
 function record(value) {
   const scores = profile(value)
   if (!scores) return null
   const { at, quality } = value
-  if (!Number.isSafeInteger(at) || at < 0 || at > 8_640_000_000_000_000) return null
+  if (!validTime(at)) return null
   if (typeof quality?.fast !== 'boolean' || typeof quality.inconsistent !== 'boolean') return null
-  return { ...scores, quality: { fast: quality.fast, inconsistent: quality.inconsistent }, at }
+  const result = {
+    ...scores,
+    quality: { fast: quality.fast, inconsistent: quality.inconsistent },
+    at,
+  }
+  if (value.deep && typeof value.deep === 'object' && !Array.isArray(value.deep)) {
+    for (const id of DEEP_IDS) {
+      if (!Object.hasOwn(value.deep, id)) continue
+      const entry = deepEntry(value.deep[id])
+      if (!entry) continue
+      result.deep ??= {}
+      result.deep[id] = entry
+    }
+  }
+  return result
 }
 
 function latest(entries) {
   return entries.sort((a, b) => b.at - a.at).slice(0, HISTORY_LIMIT)
 }
 
-function readHistory(storage) {
-  const raw = storage.getItem(HISTORY_KEY)
+function readHistory(raw) {
   if (!raw) return []
   try {
     const entries = JSON.parse(raw)
@@ -80,22 +115,60 @@ function readHistory(storage) {
 
 export function getHistory() {
   try {
-    return readHistory(localStorage)
+    return readHistory(localStorage.getItem(HISTORY_KEY))
   } catch {
     return []
   }
 }
 
+// Merge into freshly read history. Retry if another tab changed it while we prepared the write.
+function updateHistory(edit) {
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const raw = localStorage.getItem(HISTORY_KEY)
+      const entries = readHistory(raw)
+      const updated = edit(entries)
+      if (!updated) return null
+      const next = JSON.stringify(latest(entries))
+      if (localStorage.getItem(HISTORY_KEY) !== raw) continue
+      localStorage.setItem(HISTORY_KEY, next)
+      return updated
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
 export function saveResult(result) {
   const entry = record(result)
   if (!entry) return false
-  try {
-    const entries = readHistory(localStorage).filter((item) => item.at !== entry.at)
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(latest([entry, ...entries])))
-    return true
-  } catch {
-    return false
-  }
+  const saved = updateHistory((entries) => {
+    const previous = entries.find((item) => item.at === entry.at)
+    if (!previous) {
+      entries.push(entry)
+      return entry
+    }
+    // Re-saving an open base report must not erase follow-ups added elsewhere.
+    const deep = { ...entry.deep, ...previous.deep }
+    Object.assign(previous, entry)
+    if (Object.keys(deep).length) previous.deep = deep
+    return previous
+  })
+  return Boolean(saved)
+}
+
+export function saveDeep(at, id, value) {
+  if (!validTime(at) || !DEEP_IDS.has(id)) return null
+  const entry = deepEntry(value)
+  if (!entry) return null
+  return updateHistory((entries) => {
+    const base = entries.find((item) => item.at === at)
+    if (!base) return null
+    if (base.deep?.[id]?.at > entry.at) return base
+    base.deep = { ...base.deep, [id]: entry }
+    return base
+  })
 }
 
 export function clearHistory() {

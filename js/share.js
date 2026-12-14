@@ -1,4 +1,4 @@
-import { encodeRef } from './storage.js'
+import { encodeRef } from './storage.js?v=2'
 import { traitsKO } from './chart.js'
 
 export function shareLink(result) {
