@@ -1,5 +1,7 @@
 # Spectrum Check
 
+[성격 검사 시작하기](https://ocusun.github.io/spectrum-check/)
+
 ![내 성격은 어떤 모양일까?](assets/cover.png)
 
 16유형과 빅파이브를 한 화면에서 비교하는 한국어 웹 앱입니다. 브라우저에서 채점하며, 실행에 빌드 도구나 외부 API가 필요하지 않습니다.
@@ -12,7 +14,13 @@
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-GitHub Pages에서는 `main` 브랜치의 루트에 파일을 올리고 **Settings → Pages → Build and deployment → Deploy from a branch → main → / (root) → Save**를 선택합니다. 다른 도메인이나 저장소 이름을 쓸 때는 `index.html`의 `og:image` 주소도 바꿉니다. 앱의 나머지 리소스는 상대 경로로 연결됩니다.
+이 저장소에서는 `main`에서 개발하고 `gh-pages` 브랜치의 루트에서 GitHub Pages를 게시합니다. 변경 사항을 로컬 `main`에 커밋하고 테스트한 뒤 다음 명령으로 두 브랜치를 같은 버전으로 업데이트합니다.
+
+```sh
+git push origin main main:gh-pages
+```
+
+배포 결과는 [GitHub Actions](https://github.com/ocusun/spectrum-check/actions)에서 확인할 수 있습니다. 다른 도메인이나 저장소 이름을 쓸 때는 `index.html`의 `og:image` 주소도 바꿉니다. 앱의 나머지 리소스는 상대 경로로 연결됩니다.
 
 Node.js 22 이상에서 아래 명령으로 채점, 분기, 해설, 비교 링크, 기록 관리를 테스트할 수 있습니다.
 
