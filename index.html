@@ -24,8 +24,8 @@
     <meta property="og:locale" content="ko_KR" />
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="./assets/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./style.css?v=2" />
-    <script type="module" src="./js/app.js?v=2"></script>
+    <link rel="stylesheet" href="./style.css?v=3" />
+    <script type="module" src="./js/app.js?v=3"></script>
   </head>
   <body>
     <header class="top wrap">
@@ -33,9 +33,22 @@
         ><img alt="" src="./assets/mark.svg" width="39" height="39" />Spectrum Check</a
       >
       <nav aria-label="주 메뉴">
-        <button data-act="about" class="about">검사 소개</button>
-        <button data-act="discover" class="discover">심층 검사</button>
-        <button data-act="history" class="outlined">
+        <div class="test-entries">
+          <button data-act="start" class="entry-basic">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+              <rect x="8" y="2" width="8" height="5" rx="2" />
+              <path d="m8.5 14 2.4 2.5 5-5.5" /></svg
+            >기본 검사
+          </button>
+          <button data-act="discover" class="entry-deep">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.5" />
+              <path d="m15.5 15.5 6 6M10 7v6m-3-3h6" /></svg
+            >심층 검사
+          </button>
+        </div>
+        <button data-act="history" class="outlined history-button">
           <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
             <path d="M3 10a9 9 0 1 1 2.5 8.5M3 4v6h6M12 7v5l3 2" /></svg
           >내 기록
@@ -80,7 +93,7 @@
           </p>
           <div id="invitation"></div>
           <button class="primary start" data-act="start">
-            검사 시작하기
+            기본 검사 시작하기
             <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
               <path d="M3 12h17M13 4l8 8-8 8" />
             </svg>
@@ -96,8 +109,8 @@
           </div>
         </div>
       </section>
-      <section class="features" aria-label="검사 기능 알아보기">
-        <button class="feature lilac" data-act="example">
+      <section class="features" aria-label="검사 선택">
+        <button class="feature lilac" data-act="start">
           <svg viewBox="0 0 84 84" aria-hidden="true">
             <g transform="rotate(-9 42 42)" fill="#fffef7">
               <path d="M42 5 80 33 65 76H19L4 33Z" />
@@ -114,21 +127,22 @@
               <circle cx="13" cy="35" r="4" />
             </g>
           </svg>
-          <span><strong>성격 교차 분석</strong>두 검사 결과를 한눈에</span>
+          <span><strong>기본 검사</strong>16유형과 빅파이브</span>
         </button>
-        <button class="feature peach" data-act="together">
+        <button class="feature gold" data-act="discover">
           <svg viewBox="0 0 84 84" aria-hidden="true">
-            <g transform="rotate(-14 30 35)">
-              <circle cx="30" cy="34" r="26" fill="#ff967c" />
-              <path d="M23 26v5m13-5v5m-15 8q8 12 18 0" stroke-width="3.1" />
-            </g>
-            <g transform="rotate(12 54 50)">
-              <circle cx="54" cy="50" r="26" fill="#ffda63" />
-              <path d="M43 48q4-8 8 0m6 0q4-8 8 0M47 56q7 11 15 0" stroke-width="3.1" />
-            </g>
-            <path d="M63 6l-3 9m15-1-8 6M9 65l6-3m-1 12 5-7" />
+            <path d="m52 53 22 22" stroke-width="15" />
+            <path d="m52 53 22 22" stroke="#ff9075" stroke-width="9.5" />
+            <circle cx="33.5" cy="33.5" r="28" fill="#ffae84" />
+            <circle cx="33.5" cy="33.5" r="21" fill="#fffef7" />
+            <path
+              d="M33 19q1 12 13 14-12 2-13 14-2-12-13-14 11-2 13-14Z"
+              fill="#ffce50"
+              stroke-width="2.3"
+            />
+            <path d="m60 13 6-8m0 16 11-4M14 61l-7 7m15-3-3 10" />
           </svg>
-          <span><strong>친구와 비교</strong>둘의 그래프를 겹쳐 보기</span>
+          <span><strong>심층 검사</strong>11가지 주제 중 선택</span>
         </button>
         <button class="feature mint" data-act="retake">
           <svg viewBox="0 0 84 84" aria-hidden="true">
@@ -136,10 +150,10 @@
               <rect x="9" y="15" width="66" height="59" rx="9" fill="#fffef7" />
               <path d="M9 32v-8q0-9 9-9h48q9 0 9 9v8Z" fill="#6ed6ad" />
               <path d="M25 9v12m34-12v12" stroke-width="5" />
-              <path d="m28 52 9 9 19-19" stroke-width="5" />
+              <path d="M30 52a12 12 0 1 1 3 10M29 43v10h10" stroke-width="3.7" />
             </g>
           </svg>
-          <span><strong>30일 후 재검사</strong>시간에 따른 변화 살펴보기</span>
+          <span><strong>재검사</strong>이전 결과와 비교</span>
         </button>
       </section>
       <noscript>검사를 시작하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>

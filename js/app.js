@@ -20,6 +20,9 @@ const symbols = {
   save: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   link: 'M9 15l6-6M7 12l-2 2a4 4 0 0 0 6 6l3-3M17 12l2-2a4 4 0 0 0-6-6l-3 3',
   check: 'M4 12l5 5L20 6',
+  home: 'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
+  retry: 'M3 10a9 9 0 1 1 2.5 8.5M3 4v6h6',
+  report: 'M4 3h16v18H4zM8 16v-4m4 4V8m4 8v-6',
 }
 const icon = (name) =>
   `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="${symbols[name]}"/></svg>`
@@ -74,7 +77,10 @@ function renderPage(name, html) {
     stage === 'quiz'
       ? `<button class="outlined" data-act="home">나가기 ${icon('close')}</button>`
       : navigation
-  if (name !== 'home') nav.querySelector('[data-act="discover"]')?.remove()
+  if (name !== 'home' && name !== 'quiz') {
+    nav.querySelector('.test-entries').remove()
+    nav.insertAdjacentHTML('afterbegin', '<button data-act="about" class="about">검사 소개</button>')
+  }
   app.innerHTML = html
   app.focus({ preventScroll: true })
   window.scrollTo(0, 0)
@@ -191,9 +197,9 @@ function discover() {
   const latest = getHistory()[0]
   if (!latest)
     return openPanel(
-      '나를 더 알아보기',
+      '심층 검사 시작하기',
       `
-    <p>기본 검사를 먼저 하면 내 점수에 맞춰 어떤 심층 검사부터 하면 좋을지 알려 드려요.</p>
+    <p>이 브라우저에 기본 검사 기록이 없어요. 기본 검사를 마친 뒤 결과 화면에서 ‘심층 검사’를 누르면 내 점수에 맞는 주제를 추천해 드려요.</p>
     <h3>11가지 주제 중 원하는 것만</h3>
     <p>혼자 쉬는 법부터 연애, 일, 가족과의 소통까지 주제마다 10문항씩 준비했어요. 하나씩 마칠 때마다 종합 리포트에 해설과 실천 팁이 쌓여요.</p>
     <p class="footnote">기본 약 3분 · 심층 검사당 약 1~2분 · 무료</p>
@@ -330,8 +336,14 @@ function showResult(result, saved = true) {
     <div class="notes box"><h3>응답 속도와 일관성</h3><p>${qualityNote(quality)}</p>
       <p class="footnote">응답 패턴에 따른 참고 안내이며 점수에는 영향을 주지 않아요. ${link('about', '검사 방법 보기')}</p></div>
     <p class="footnote center">이 결과는 자기 이해를 위한 참고 자료예요. 의학적 진단에는 사용할 수 없어요.</p>
-    <div class="center revisit">${link('explore', '심층 검사 더 보기')} · ${link('report', '종합 리포트 보기')}</div>
-    <div class="actions"><button class="outlined" data-act="home">처음으로</button>${cta('start', '다시 검사하기')}</div>
+    <div class="revisit">
+      ${cta('explore', '심층 검사 선택하기')}
+      <button class="outlined" data-act="report">${icon('report')}종합 리포트 보기</button>
+    </div>
+    <div class="result-exits">
+      <button data-act="home">${icon('home')}처음으로</button>
+      <button data-act="start">${icon('retry')}다시 검사하기</button>
+    </div>
   </section>`,
   )
   showGraphs(friend ? 'friend' : previousRecord ? 'previous' : 'solo')
@@ -485,6 +497,8 @@ const actions = {
       <h3>선택 심층 검사 · 주제별 10문항</h3>
       <p>기본 결과의 ‘나를 더 알아보기’에서 추천 주제와 관심 분야를 선택하세요. 주제마다 두 영역을 5문항씩 묻고, 역문항을 반영한 평균을 각각 0~100점으로 표시해요. 새로 만든 자기 성찰용 문항이며 별도의 타당도 검증은 거치지 않았어요.</p>
       <p>같은 기본 검사에 추가한 결과는 ‘종합 리포트’에서 함께 볼 수 있어요. 첫 화면의 ‘심층 검사’는 가장 최근의 기본 결과를 열어요. 이전 검사에 추가하려면 ‘내 기록’에서 해당 날짜를 선택해 주세요.</p>
+      <h3>재검사와 비교</h3>
+      <p>같은 기기와 브라우저에서 ‘재검사’를 누르면 기본 검사를 다시 시작해요. 검사를 마치면 30일 전에 가장 가까운 결과와 비교해요. 23~37일 전 기록이 없으면 직전 결과를 사용해요.</p>
       <h3>결과를 읽는 법</h3>
       <p>관련된 두 지표가 50점을 기준으로 서로 다른 쪽에 있고 30점 이상 차이 날 때 강조해요. 응답 속도와 일관성은 참고용으로만 알려 드려요.</p>
       <p class="notice">자기 이해를 돕는 간이 검사예요. 공식 MBTI® 검사와 별개이며, 한국어 문항의 타당성은 별도로 검증하지 않았어요. 의학적 진단이나 채용 평가에 사용할 수 없어요.</p>
@@ -505,36 +519,13 @@ const actions = {
       <p class="footnote">이 앱은 분석·광고 스크립트를 사용하지 않아요. GitHub Pages는 사이트 제공 과정에서 보안 목적으로 IP 주소 등 접속 정보를 기록할 수 있어요.</p>`,
     )
   },
-  example() {
-    openPanel(
-      '성격 교차 분석',
-      `
-      <p>두 검사가 서로 다른 내 모습을 보여 줄 때가 있어요. 예를 들어 아래는 16유형에서는 외향을, 빅파이브에서는 낮은 외향성을 보인 경우예요.</p>
-      ${comparisonCards(describe({ type: 'ENFP', axes: [75, 75, 25, 25], big: [81, 38, 31, 69, 50] }).comparisons.slice(0, 1))}
-      ${cta('start', '내 결과 알아보기')}`,
-    )
-  },
-  together() {
-    openPanel(
-      '친구와 비교',
-      `
-      <div class="legend"><span>나</span><span>친구</span></div>
-      ${radar([88, 44, 69, 75, 31], [38, 88, 50, 56, 81])}
-      <p class="footnote center">빅파이브 비교 예시</p>
-      <p>검사를 마친 뒤 비교 링크를 복사해 친구에게 보내세요. 친구가 링크를 열고 검사하면 두 사람의 그래프를 겹쳐 볼 수 있어요.</p>
-      ${getHistory().length ? cta('history', '내 기록 열기') : cta('start', '검사 시작하기')}`,
-    )
-  },
   retake() {
-    const recent = getHistory()[0]
-    const next = recent ? dateText(recent.at + 30 * 86400000) : ''
+    if (getHistory().length) return start()
     openPanel(
-      '30일 후 재검사',
-      `
-      ${recent ? `<p class="notice">마지막 검사일은 ${dateText(recent.at)}이에요. 30일 뒤는 ${next}이에요.</p>` : ''}
-      <p>같은 기기와 브라우저로 다시 검사하면 약 30일 전의 내 그래프를 겹쳐 볼 수 있어요. 23~37일 전 기록이 없을 땐 직전 결과와 비교해요.</p>
-      <p>기록은 이 브라우저에만 저장돼요. 사이트 데이터를 지우면 비교할 기록도 사라져요.</p>
-      ${cta('start', recent ? '다시 검사하기' : '첫 검사 시작하기')}`,
+      '재검사하려면 첫 기록이 필요해요',
+      `<p>이 브라우저에 저장된 검사 결과가 없어요. 지금 기본 검사를 마치면 다음 검사부터 이전 결과와 비교할 수 있어요.</p>
+       <p class="footnote">전에 검사했다면 그때 사용한 기기와 브라우저에서 ‘내 기록’을 확인해 주세요.</p>
+       ${cta('start', '기본 검사 시작하기')}`,
     )
   },
 }

@@ -143,8 +143,42 @@ footer {
   gap: 10px;
 }
 nav {
-  gap: 34px;
+  gap: 22px;
 }
+.test-entries,
+.test-entries button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.test-entries button {
+  min-height: 46px;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: var(--line);
+  border-radius: 100px;
+  font-weight: 850;
+  box-shadow: 2px 3px var(--ink);
+  white-space: nowrap;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.entry-basic {
+  background: var(--purple);
+  color: white;
+}
+.entry-deep {
+  background: var(--yellow);
+}
+.test-entries .icon {
+  stroke-width: 2.25;
+}
+.history-button {
+  white-space: nowrap;
+}
+
 .outlined,
 .primary {
   justify-content: center;
@@ -286,6 +320,9 @@ main {
 .peach {
   background: var(--peach);
 }
+.gold {
+  background: #fff0bc;
+}
 .mint {
   background: var(--mint);
 }
@@ -335,6 +372,7 @@ footer button {
 }
 @media (hover: hover) {
   .primary:hover,
+  .test-entries button:hover,
   .feature:hover {
     transform: translate(-1px, -2px);
     box-shadow: 4px 6px 0 var(--ink);
@@ -349,6 +387,7 @@ footer button {
   }
 }
 .primary:active,
+.test-entries button:active,
 .feature:active {
   transform: translate(2px, 3px);
   box-shadow: none;
@@ -397,6 +436,17 @@ footer button {
   nav {
     gap: 20px;
     font-size: 14px;
+  }
+  .top nav:has(.test-entries) {
+    gap: 14px;
+  }
+  .test-entries {
+    gap: 10px;
+  }
+  .test-entries button {
+    padding-inline: 14px;
+    min-height: 42px;
+    gap: 5px;
   }
   nav .outlined {
     padding: 0 13px;
@@ -479,6 +529,35 @@ footer button {
   }
   footer div {
     gap: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .top:has(.test-entries) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    position: relative;
+    padding-bottom: 7px;
+  }
+  .top:has(.test-entries) .brand {
+    min-height: 39px;
+    align-self: flex-start;
+  }
+  .test-entries {
+    width: 100%;
+    gap: 13px;
+  }
+  .test-entries button {
+    flex: 1;
+    font-size: 16px;
+    min-height: 45px;
+    gap: 8px;
+    padding-inline: 6px;
+  }
+  .test-entries + .history-button {
+    position: absolute;
+    top: 19px;
+    right: 0;
   }
 }
 @media (max-width: 500px) {
@@ -1208,9 +1287,6 @@ dialog .comparison {
 }
 
 /* Optional follow-ups and the report for a single base assessment */
-.discover {
-  color: #5e3acb;
-}
 .report-nav {
   display: flex;
   align-items: center;
@@ -1299,13 +1375,67 @@ dialog .comparison {
   height: 54px;
   flex: none;
 }
-.revisit {
-  margin-top: 26px;
-  color: #5e3acb;
+/* Keep the next assessment prominent and restart actions separate. */
+.revisit,
+.result-exits,
+.result-exits button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.revisit button {
-  margin: 0 8px;
-  padding-block: 5px;
+.revisit {
+  gap: 16px;
+  margin: 32px auto 0;
+}
+.revisit .primary {
+  min-height: 62px;
+  min-width: 258px;
+  gap: 15px;
+  font-size: 20px;
+}
+.revisit .outlined {
+  min-height: 60px;
+  padding-inline: 26px;
+  font-size: 18px;
+}
+.result-exits {
+  gap: 15px;
+  margin: 19px 0 10px;
+}
+.result-exits button {
+  min-height: 44px;
+  padding: 0 9px;
+  gap: 7px;
+  border-radius: 18px;
+  color: var(--dim);
+  font-size: 15px;
+}
+.result-exits button:hover {
+  color: var(--purple);
+  background: var(--lilac);
+}
+@media (max-width: 610px) {
+  .revisit {
+    flex-direction: column;
+    width: min(100%, 380px);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .revisit .primary,
+  .revisit .outlined {
+    width: 100%;
+    min-width: 0;
+    min-height: 58px;
+    padding-inline: 12px;
+    font-size: 18px;
+  }
+  .revisit .outlined {
+    min-height: 50px;
+    font-size: 16px;
+  }
+  .result-exits {
+    margin-top: 10px;
+  }
 }
 .records .history-count {
   font-weight: 800;
@@ -1447,8 +1577,7 @@ dialog .comparison {
   .module-choice:hover {
     background: var(--lilac);
   }
-  .deep-item summary:hover strong,
-  .discover:hover {
+  .deep-item summary:hover strong {
     color: #5e3acb;
     text-decoration: underline;
     text-underline-offset: 4px;
