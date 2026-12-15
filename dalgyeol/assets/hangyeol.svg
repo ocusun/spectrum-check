@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="hg-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E355E"/>
+      <stop offset="100%" stop-color="#12213C"/>
+    </linearGradient>
+    <linearGradient id="hg-gold" x1="16" y1="18" x2="48" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6C86E"/>
+      <stop offset="100%" stop-color="#D98B2B"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#hg-bg)"/>
+  <path d="M16 36C21.5 26 28.5 26 32 32C35.5 38 42.5 38 48 28" stroke="url(#hg-gold)" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M16 44C21.5 36.5 28.5 36.5 32 41C35.5 45.5 42.5 45.5 48 38" stroke="#8FB8A8" stroke-width="3" stroke-linecap="round" opacity="0.88"/>
+  <circle cx="32" cy="19.5" r="3.4" fill="#F6C86E"/>
+</svg>

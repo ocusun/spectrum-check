@@ -338,7 +338,7 @@ export function aiPromptText(c, p, when) {
   ].join(' / ')
   const elText = vals.map((v, i) => `${elements[i]} ${v}`).join(' · ')
   return [
-    `[달결 사주 명식 요약]`,
+    `[한결 사주 명식 요약]`,
     `- 출생: 양력 ${pretty(p.date)} (음력 ${lunar(p.date)}) · ${p.time || '시간 모름'} · ${{ m: '남성', f: '여성' }[p.sex] || '성별 미선택'}`,
     `- 보정: ${correction(p)}${nb ? ` (참고: ${nb.boundaryTime} 경계 ${nb.abs}분 ${nb.direction}, 인접 ${nb.adjacentBranch})` : ''}`,
     `- 사주팔자: ${pillarsText}`,

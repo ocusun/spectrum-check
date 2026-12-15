@@ -1,5 +1,5 @@
-import { icon, almanac, today, pretty, lunar } from './ui.js?v=20261215d'
-import * as ui from './ui.js?v=20261215d'
+import { icon, almanac, today, pretty, lunar } from './ui.js?v=20261215e'
+import * as ui from './ui.js?v=20261215e'
 import { lunarToSolar, solarToLunar } from './lunar.js'
 import { cities } from './korea.js'
 import { pad, charts, addDays, name } from './engine.js'
@@ -300,7 +300,7 @@ function openSettings() {
 function guide() {
   dialog(
     '계산 원리와 출처',
-    `<p>달결은 한국 출생 기록에 맞춘 만세력과 전통 명리 풀이를 제공해요. 양력 1900년 1월 1일부터 오늘까지, 해외 출생은 지원하지 않아요.</p>
+    `<p>한결은 한국 출생 기록에 맞춘 만세력과 전통 명리 풀이를 제공해요. 양력 1900년 1월 1일부터 오늘까지, 해외 출생은 지원하지 않아요.</p>
     <h3>한국 음력과 절입</h3>
     <p>한국 음력 기준을 따르는 <a target="_blank" rel="noopener" href="https://www.npmjs.com/package/korean-lunar-calendar/v/0.4.0">korean-lunar-calendar</a>의 윤달과 월 길이를 사용해요. ‘음력’은 평달이며 윤달 생일은 ‘윤달’을 고르세요.</p>
     <p>한 해의 시작은 입춘, 각 달의 시작은 소한·입춘·경칩 등 12개 절의 실제 절입 순간이에요. <a target="_blank" rel="noopener" href="https://ssd.jpl.nasa.gov/planets/eph_export.html">JPL DE440</a>으로 태양의 겉보기 황경을 구했어요. <a href="https://astro.kasi.re.kr/file/astro_img/2027/00008.jpg" target="_blank" rel="noopener">한국천문연구원 역서</a>의 2025~2027년 절기 72개와 대조해 모두 표시 시각과 30초 이내였어요. 과거 세계시와 미래 윤초는 추정값이에요.</p>

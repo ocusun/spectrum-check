@@ -1,4 +1,4 @@
-# 달결
+# 한결
 
 [사주와 운세 보기](https://ocusun.github.io/spectrum-check/dalgyeol/)
 
