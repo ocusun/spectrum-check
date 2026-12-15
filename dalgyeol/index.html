@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>달결 | 나의 사주와 오늘의 운세</title>
+  <meta name="theme-color" content="#08162a">
+  <meta name="description" content="생년월일로 나의 사주팔자와 오행, 오늘의 운세, 월운과 올해의 흐름, 대운을 무료로 살펴보세요. 한국 음력과 윤달, 절입 시각을 반영한 만세력입니다.">
+  <meta property="og:title" content="달결 | 나의 사주와 오늘의 운세">
+  <meta property="og:description" content="태어난 날의 사주팔자부터 오늘의 운세와 대운까지, 우리말로 쉽게 읽어 보세요.">
+  <meta property="og:image" content="https://ocusun.github.io/spectrum-check/dalgyeol/assets/night.webp">
+  <meta property="og:type" content="website">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <link rel="icon" href="./assets/moon.svg">
+  <link rel="preload" href="./assets/Myeongjo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/night.webp" as="image">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="head">
+    <div class="wrap headin">
+      <button class="logo" data-act="home" aria-label="달결 처음으로"><img src="./assets/moon.svg" alt="" width="43" height="43">달결</button>
+      <nav aria-label="주 메뉴">
+        <button data-view="natal" aria-current="page">사주풀이</button>
+        <button data-view="day">오늘의 운세</button>
+        <button data-view="calendar">운세 달력</button>
+        <button data-view="decade">대운풀이</button>
+      </nav>
+      <button class="library" data-act="library"><i data-icon="bookmark"></i>내 사주함</button>
+    </div>
+  </header>
+  <main>
+    <section id="home">
+      <div class="scene">
+        <div class="wrap layout">
+          <div class="intro">
+            <div class="eyebrow"><i data-icon="spark"></i><span id="tagline">전통 명리로 읽는 나</span></div>
+            <h1 id="message">나의 사주와<br><em>오늘의 운세</em></h1>
+            <p id="lead">태어난 순간의 여덟 글자로<br>나의 기질과 오늘의 흐름을 살펴보세요.</p>
+          </div>
+          <form class="entry paper" id="birth" autocomplete="off" novalidate>
+            <div class="formtitle">
+              <h2 id="form-title" tabindex="-1">사주 정보 입력</h2>
+              <svg class="cloud" viewBox="0 0 118 46" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 34h66c11 0 12-10 6-12-4-1-8 2-6 5m-45 3h35c-4-2-2-8 3-8 3-14 25-11 24 3 7-2 14 0 18 4h10M32 38h44c12 0 17-9 30-5m-40 9h12c13 0 15-9 33-5M15 26h33c11 0 9-11 3-11-2 0-4 1-4 4m-21 3h15c-2-6 3-12 9-12 6 0 9 4 10 7"/>
+                <path stroke="none" fill="currentColor" d="M79 0q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6M101 9q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5M26 7q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4"/>
+              </svg>
+            </div>
+            <div class="field">
+              <div class="labelrow">
+                <label for="year">생년월일</label>
+                <div class="options" role="radiogroup" aria-label="달력 종류">
+                  <label><input type="radio" name="cal" value="solar" checked><span>양력</span></label>
+                  <label><input type="radio" name="cal" value="lunar"><span>음력</span></label>
+                  <label><input type="radio" name="cal" value="leap"><span>윤달</span></label>
+                </div>
+              </div>
+              <div class="values dates">
+                <label><input aria-label="출생 연도" name="year" id="year" placeholder="YYYY" inputmode="numeric" maxlength="4" required>년</label>
+                <label><input aria-label="출생 월" name="month" placeholder="MM" inputmode="numeric" maxlength="2" required>월</label>
+                <label><input aria-label="출생 일" name="day" placeholder="DD" inputmode="numeric" maxlength="2" required>일</label>
+              </div>
+            </div>
+            <div class="field">
+              <div class="labelrow">
+                <label for="hour">태어난 시간 <small>24시간제</small></label>
+                <label class="check"><input type="checkbox" name="unknown">시간 모름</label>
+              </div>
+              <div class="values times">
+                <label><input aria-label="출생 시" name="hour" id="hour" inputmode="numeric" placeholder="00 ~ 23" maxlength="2">시</label>
+                <label><input aria-label="출생 분" name="minute" inputmode="numeric" placeholder="00 ~ 59" maxlength="2">분</label>
+              </div>
+            </div>
+            <div class="field sex">
+              <div class="labelrow"><span>성별 <small>대운 계산용 · 선택</small></span></div>
+              <div class="choices" role="group" aria-label="성별">
+                <button type="button" data-sex="m" aria-pressed="false">남성</button>
+                <button type="button" data-sex="f" aria-pressed="false">여성</button>
+              </div>
+            </div>
+            <button type="button" class="settings" data-act="settings"><i data-icon="tune"></i>계산 설정 <span id="correction">한국 표준시 · 0시 기준</span><i data-icon="right"></i></button>
+            <div id="error" role="alert"></div>
+            <button type="submit" class="primary"><i data-icon="stars"></i><span id="cta">내 사주 보기</span><i data-icon="arrow"></i></button>
+            <div class="privacy"><i data-icon="lock"></i>입력 정보는 이 기기 안에서만 처리돼요.</div>
+          </form>
+        </div>
+      </div>
+      <section class="almanac" aria-label="오늘의 달력"><div class="wrap astro" id="almanac"></div></section>
+    </section>
+    <section id="reading" hidden></section>
+    <noscript>이 기기에서 사주를 계산하려면 자바스크립트를 켜 주세요.</noscript>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <p>달결의 운세는 전통 명리에 따른 해석입니다. 일상을 돌아보는 참고로 활용해 주세요.</p>
+      <div><button data-act="guide">계산 원리와 출처</button><button data-act="privacy">개인정보 안내</button></div>
+    </div>
+  </footer>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>
