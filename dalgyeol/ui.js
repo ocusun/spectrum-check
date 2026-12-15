@@ -20,8 +20,8 @@ import {
 import { cities, fromWall, toWall, standardTime } from './korea.js'
 import { solarToLunar } from './lunar.js'
 import { terms } from './terms.js'
-import { readNatal } from './natal.js'
-import { fortune } from './fortune.js'
+import { readNatal, readNatalDetail } from './natal.js'
+import { fortune, yearReport } from './fortune.js'
 
 const paths = {
   bookmark: 'M6 4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 4v17l-6-4-6 4Z',
@@ -164,6 +164,7 @@ const pillarTitles = ['시주', '일주', '월주', '연주']
 export function natalPanel(c) {
   const n = c.natal,
     r = readNatal(n),
+    detail = readNatalDetail(n),
     d = n.day.s,
     values = counts(n),
     total = n.hour ? 8 : 6
@@ -180,6 +181,12 @@ export function natalPanel(c) {
     <h3 class="minor">오행 분포 <small>${total}글자 기준</small></h3>
     <div class="elementbar" role="img" aria-label="오행 분포">${values.map((v, i) => (v ? `<span style="flex:${v}" class="${ele(i)}"></span>` : '')).join('')}</div>
     <div class="legend">${values.map((v, i) => `<span class="${ele(i)}"><b></b>${elements[i]} ${v}</span>`).join('')}</div>
+    <div class="theory-chips">
+      <span><strong>세력</strong> ${detail.strength}</span>
+      <span><strong>조후</strong> ${detail.climate}</span>
+      <span><strong>보완 오행</strong> ${detail.favorable}</span>
+      <span><strong>공망</strong> ${detail.voidText}</span>
+    </div>
     <p class="muted">${!n.hour ? '시각을 몰라 시주 두 글자를 제외했어요. ' : ''}천간과 지지의 대표 오행을 한 번씩 세었어요. 개수만으로 좋고 나쁨을 판단하지 않아요.</p>
     </div><div class="panel story">
     ${banner('나의 일간 · ' + stems[d] + elements[element(d)] + ' (' + hanS[d] + ')', r.title, r.intro)}
@@ -187,8 +194,77 @@ export function natalPanel(c) {
     ${block('work', '일과 재능', r.work)}
     ${block('love', '가까운 사람과의 관계', r.relations)}
     ${block('stars', '균형을 위한 제안', r.balance)}
+    <article class="textblock"><h3>${icon('book')}명식 구조와 오행 균형</h3><p>${detail.summary}</p><p class="basis-line">${detail.basis}</p></article>
     ${note('풀이에 담긴 원리', '<p>' + r.reason + '</p>')}
     </div>`
+}
+
+function yearAdvice(n, yr, yearPillar) {
+  const monthlyPillars = Array.from({ length: 12 }, (_, idx) => {
+    const m = idx + 1
+    const sampleDate = yr + '-' + pad(m) + '-15'
+    const s = season(fromWall(sampleDate, '12:00')[0])
+    const [pTerm, nTerm] = [s.prev.name, s.next.name]
+    return {
+      month: m,
+      label: m + '월',
+      termRange: pTerm + ' ~ ' + nTerm + ' 전',
+      pillar: s.month,
+    }
+  })
+  const rep = yearReport(n, yr, yearPillar, monthlyPillars)
+  const domainsHtml = rep.domains
+    .map(
+      (dom) => `<article class="domain-card">
+        <h3>${icon(dom.icon)}${dom.title}</h3>
+        <p>${dom.body}</p>
+        <p class="basis-line">${dom.basis}</p>
+      </article>`,
+    )
+    .join('')
+  const monthsHtml = rep.months
+    .map(
+      (mo) => `<article class="month-card">
+        <div class="month-head">
+          <strong>${mo.label}</strong>
+          <span class="month-pillar">${mo.pillarName}월 (${mo.pillarHan})</span>
+          <span class="month-meta">${mo.stemGod} · ${mo.stage} · ${mo.relTag}</span>
+        </div>
+        <p class="month-term">절기 기준: ${mo.termRange}</p>
+        <p>${mo.body}</p>
+        <p class="basis-line">${mo.basis}</p>
+      </article>`,
+    )
+    .join('')
+  return `<div class="panel story year-report" id="advice">
+    ${banner(yr + '년 세운 · ' + rep.yearName, rep.diagnosis.summary, rep.diagnosis.body)}
+    <p class="basis-line">${rep.diagnosis.basis}</p>
+    <article class="textblock">
+      <h3>${icon('spark')}총운</h3>
+      <p>${rep.overview}</p>
+    </article>
+    <div class="half-grid">
+      <article class="half-card">
+        <h3>전반기 흐름 (2~7월)</h3>
+        <p>${rep.firstHalf.body}</p>
+        <p class="basis-line">${rep.firstHalf.basis}</p>
+      </article>
+      <article class="half-card">
+        <h3>후반기 흐름 (8~1월)</h3>
+        <p>${rep.secondHalf.body}</p>
+        <p class="basis-line">${rep.secondHalf.basis}</p>
+      </article>
+    </div>
+    <div class="section-break">
+      <h3>영역별 상세 운세</h3>
+      <div class="domain-grid">${domainsHtml}</div>
+    </div>
+    <div class="section-break">
+      <h3>${yr}년 월별 운세 (1월 ~ 12월)</h3>
+      <div class="month-grid">${monthsHtml}</div>
+    </div>
+    ${note('세운과 원국 대조표', connections(n, yearPillar))}
+  </div>`
 }
 
 function connections(n, transit) {
@@ -294,7 +370,7 @@ export function dayPanel(n, d, period, calendarView) {
     </div>
     ${period !== 'day' ? `<p class="range">${scope[0].name} ${stamp(scope[0].ms)}부터<br>${scope[1].name} ${stamp(scope[1].ms)} 직전까지</p>` : ''}
     <p class="muted">일진은 한국 달력 날짜로, 연운과 월운은 ${now ? '한국 현재 시각' : '선택한 날의 한국 시각 정오'}에 해당하는 절기로 계산해요.</p>
-    </div>${advice(n, t, period, period === 'day' ? label : period === 'month' ? '월운' : label + ' 세운')}`
+    </div>${period === 'year' ? yearAdvice(n, s.yr, t) : advice(n, t, period, period === 'day' ? label : '월운')}`
 }
 function ageLabel(v) {
   const months = Math.round(v * 12)

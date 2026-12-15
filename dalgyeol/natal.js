@@ -1,4 +1,5 @@
-import { god } from './engine.js'
+import { god, elements } from './engine.js'
+import { analyzeNatal, HIDDEN_STEMS } from './theory.js'
 
 // 월지와 일지의 십성은 지장간 중 정기(본기)만 대표로 읽는다.
 // 자축인묘진사오미신유술해 → 계기갑을무병정기경신무임
@@ -282,5 +283,33 @@ export function readNatal(natal) {
       '’에 주목해요. ' +
       reflection[later ?? outer][1],
     reason,
+  }
+}
+
+export function readNatalDetail(natal) {
+  const nInfo = analyzeNatal(natal)
+  const need = nInfo.favorable.map((e) => elements[e]).join('·')
+  const missingText = nInfo.missing.length
+    ? '원국에 드러나지 않은 ' + nInfo.missing.map((e) => elements[e]).join('·') + ' 기운은 생활 습관과 운의 흐름에서 의식적으로 보충하면 좋습니다.'
+    : '다섯 오행이 원국 안에 고루 자리해 한쪽으로 크게 치우치지 않는 편입니다.'
+  const excessText = nInfo.excess.length
+    ? '특히 ' + nInfo.excess.map((e) => elements[e]).join('·') + ' 기운이 강하게 모여 있으므로, 이를 자연스럽게 풀어 주는 ' + need + ' 방향의 활동이 균형을 잡아 줍니다.'
+    : ''
+  const dayHidden = HIDDEN_STEMS[natal.day.b]
+    .map((s) => '갑을병정무기경신임계'[s] + '(' + god(natal.day.s, s) + ')')
+    .join(' · ')
+  const voidNames = nInfo.voidBranches.map((b) => branch[b] + '(' + hanja[b] + ')').join('·')
+
+  return {
+    strength: nInfo.strength,
+    climate: nInfo.climate,
+    favorable: need,
+    stageMonth: nInfo.dayStageMonth,
+    stageSelf: nInfo.dayStageSelf,
+    voidText: voidNames,
+    summary:
+      `월령 기준 ${nInfo.deukryeong ? '득령(得令)' : '비득령'} 구조의 ${nInfo.strength} 명식이며, 계절 조후는 ${nInfo.climate} 상태입니다. ` +
+      `${missingText} ${excessText}`.trim(),
+    basis: `신강약 ${nInfo.strength}(점수 ${nInfo.score}) · 월지 12운성 ${nInfo.dayStageMonth} · 일지 12운성 ${nInfo.dayStageSelf} · 일지 지장간(${dayHidden}) · 일주 공망(${voidNames})`,
   }
 }
