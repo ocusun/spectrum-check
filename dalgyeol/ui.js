@@ -20,8 +20,9 @@ import {
 import { cities, fromWall, toWall, standardTime } from './korea.js'
 import { solarToLunar } from './lunar.js'
 import { terms } from './terms.js'
-import { readNatal, readNatalDetail } from './natal.js?v=20261215b'
-import { fortune, yearReport } from './fortune.js?v=20261215c'
+import { nearBoundary } from './theory.js?v=20261215d'
+import { readNatal, readNatalDetail } from './natal.js?v=20261215d'
+import { fortune, yearReport } from './fortune.js?v=20261215d'
 
 const paths = {
   bookmark: 'M6 4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 4v17l-6-4-6 4Z',
@@ -42,6 +43,7 @@ const paths = {
   trash: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
   print: 'M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6Z',
   event: 'M4 5h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V6q0-1 1-1M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3m-10 3h3',
+  copy: 'M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1',
 }
 export function icon(k) {
   const fill = ['stars', 'spark'].includes(k)
@@ -93,7 +95,7 @@ export function almanac() {
 
 export const place = (longitude) => cities.find((x) => x.longitude === longitude)?.name
 export const correction = (p) =>
-  (p.longitude == null ? '한국 표준시' : place(p.longitude) + ' 진태양시') +
+  (p.longitude == null ? '한국 표준시' : (place(p.longitude) || '동경 ' + p.longitude + '°') + ' 진태양시') +
   ' · ' +
   p.rollover +
   '시 기준'
@@ -114,16 +116,22 @@ const titleMap = {
 }
 export function shell(tab, p, variants, i, saved, content) {
   const c = variants[i]
+  const nb = variants.length === 1 ? nearBoundary(c, 15) : null
+  const boundaryNote = nb
+    ? `<div class="warning soft">
+    <strong>시주 경계 근처 출생이에요 (${nb.currentBranch} ↔ ${nb.adjacentBranch})</strong>
+    <p>적용 시각(${c.local.time})이 ${nb.boundaryTime} 경계에서 ${nb.abs === 0 ? '정확히 맞물려' : nb.abs + '분 ' + nb.direction + '이라'} <b>${nb.currentBranch}</b>로 계산했어요. 출생 시각 기록이나 출생지 보정 방식에 따라 <b>${nb.adjacentBranch}</b>로 달라질 수 있어요.</p></div>`
+    : ''
   const ambiguity =
     variants.length > 1
       ? `<div class="warning">
     <strong>${!p.time ? '시간대에 따라 사주가 달라지는 날이에요.' : '입력한 시각에 가능한 결과가 여러 개예요.'}</strong>
     <p>${!p.time ? '절입이나 날짜가 바뀌는 시각을 기준으로 나눴어요.' : '절입이나 시각 경계, 시계가 뒤로 바뀐 경우를 구분했어요.'} 아래에서 경우별로 비교해 보세요. 시간은 출생 기록의 시계 기준이에요.</p>
     <div class="pick">${variants.map((v, j) => `<button class="choice ${j === i ? 'active' : ''}" data-variant="${j}" aria-pressed="${j === i}">${v.label}</button>`).join('')}</div></div>`
-      : ''
+      : boundaryNote
   return `<div class="result-head"><div class="resultwrap">
     <div class="actions"><button class="back" data-act="edit">${icon('left')}정보 수정</button>
-    ${action('print', '인쇄', 'print')}${action(saved ? 'library' : 'save', saved ? '저장됨' : '사주 저장', saved ? 'check' : 'bookmark')}</div>
+    ${action('copy-ai', 'AI용 복사', 'copy')}${action('print', '인쇄', 'print')}${action(saved ? 'library' : 'save', saved ? '저장됨' : '사주 저장', saved ? 'check' : 'bookmark')}</div>
     <h1 id="read-title" tabindex="-1">${titleMap[tab]}</h1>
     <p>양력 ${summary(p)} <span>·</span> ${correction(p)}</p>
     </div></div>
@@ -175,17 +183,17 @@ export function natalPanel(c) {
     )
     .join('')
   return `<div class="panel">
-    <div class="line"><h2>사주 원국</h2><button class="under" data-act="glossary">용어 풀이</button></div>
+    <div class="line"><h2>타고난 사주</h2><button class="under" data-act="glossary">용어 풀이</button></div>
     <p class="muted">오른쪽부터 태어난 해, 달, 날, 시간이에요.</p>
     <div class="pillars">${pillars}</div>
     <h3 class="minor">오행 분포 <small>${total}글자 기준</small></h3>
     <div class="elementbar" role="img" aria-label="오행 분포">${values.map((v, i) => (v ? `<span style="flex:${v}" class="${ele(i)}"></span>` : '')).join('')}</div>
     <div class="legend">${values.map((v, i) => `<span class="${ele(i)}"><b></b>${elements[i]} ${v}</span>`).join('')}</div>
     <div class="theory-chips">
-      <span><strong>세력</strong> ${detail.strength}</span>
-      <span><strong>조후</strong> ${detail.climate}</span>
-      <span><strong>보완 오행</strong> ${detail.favorable}</span>
-      <span><strong>공망</strong> ${detail.voidText}</span>
+      <span><strong>에너지</strong> ${detail.strength}</span>
+      <span><strong>계절</strong> ${detail.climate}</span>
+      <span><strong>채울 기운</strong> ${detail.favorable}</span>
+      <span><strong>비움 자리</strong> ${detail.voidText}</span>
     </div>
     <p class="muted">${!n.hour ? '시각을 몰라 시주 두 글자를 제외했어요. ' : ''}천간과 지지의 대표 오행을 한 번씩 세었어요. 개수만으로 좋고 나쁨을 판단하지 않아요.</p>
     </div><div class="panel story">
@@ -194,20 +202,62 @@ export function natalPanel(c) {
     ${block('work', '일과 재능', r.work)}
     ${block('love', '가까운 사람과의 관계', r.relations)}
     ${block('stars', '균형을 위한 제안', r.balance)}
-    <article class="textblock"><h3>${icon('book')}명식 구조와 오행 균형</h3><p>${detail.summary}</p><p class="basis-line">${detail.basis}</p></article>
+    <article class="textblock"><h3>${icon('book')}나의 에너지 밸런스</h3><p>${detail.summary}</p><p class="basis-line">${detail.basis}</p></article>
     ${note('풀이에 담긴 원리', '<p>' + r.reason + '</p>')}
     </div>`
 }
 
+function rhythmChart(months) {
+  const w = 640
+  const h = 156
+  const padX = 28
+  const padTop = 24
+  const padBot = 34
+  const usableW = w - padX * 2
+  const usableH = h - padTop - padBot
+  const pts = months.map((mo, i) => {
+    const x = padX + (usableW * i) / (months.length - 1)
+    const y = padTop + usableH * (1 - (mo.score - 42) / 56)
+    return { x, y, mo }
+  })
+  const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
+  const areaPath = `${linePath} L${pts.at(-1).x.toFixed(1)},${h - padBot} L${pts[0].x.toFixed(1)},${h - padBot} Z`
+  const dots = pts
+    .map(({ x, y, mo }) => {
+      const cls = mo.level === '상승' ? 'up' : mo.level === '주의' ? 'down' : 'mid'
+      return `<g class="pt ${cls}">
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/>
+        <text class="pt-val" x="${x.toFixed(1)}" y="${(y - 9).toFixed(1)}" text-anchor="middle">${mo.score}</text>
+        <text class="pt-lbl" x="${x.toFixed(1)}" y="${h - 12}" text-anchor="middle">${mo.shortLabel}</text>
+      </g>`
+    })
+    .join('')
+  return `<div class="rhythm-wrap">
+    <div class="rhythm-head">
+      <span>입춘 기준 12개월 에너지 리듬</span>
+      <div class="rhythm-legend"><i class="up"></i>상승 <i class="mid"></i>안정 <i class="down"></i>주의</div>
+    </div>
+    <svg class="rhythm-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="12개월 운세 흐름 그래프">
+      <line class="rhythm-mid" x1="${padX}" y1="${(padTop + usableH * 0.5).toFixed(1)}" x2="${w - padX}" y2="${(padTop + usableH * 0.5).toFixed(1)}"/>
+      <path class="rhythm-area" d="${areaPath}"/>
+      <path class="rhythm-line" d="${linePath}"/>
+      ${dots}
+    </svg>
+  </div>`
+}
+
 function yearAdvice(n, yr, yearPillar) {
-  const monthlyPillars = Array.from({ length: 12 }, (_, idx) => {
-    const m = idx + 1
-    const sampleDate = yr + '-' + pad(m) + '-15'
+  // 전통 한 해는 입춘(2월)부터 다음 해 소한(1월)까지 12개월 순환
+  const monthOrder = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1]
+  const monthlyPillars = monthOrder.map((m) => {
+    const sampleYear = m === 1 ? yr + 1 : yr
+    const sampleDate = sampleYear + '-' + pad(m) + '-15'
     const s = season(fromWall(sampleDate, '12:00')[0])
     const [pTerm, nTerm] = [s.prev.name, s.next.name]
     return {
       month: m,
-      label: m + '월',
+      label: m === 1 ? `${yr + 1}년 1월` : `${m}월`,
+      shortLabel: m === 1 ? '익년1월' : `${m}월`,
       termRange: pTerm + ' ~ ' + nTerm + ' 전',
       pillar: s.month,
     }
@@ -217,6 +267,11 @@ function yearAdvice(n, yr, yearPillar) {
     .map(
       (dom) => `<article class="domain-card">
         <h3>${icon(dom.icon)}${dom.title}</h3>
+        ${
+          dom.tags?.length
+            ? `<div class="dom-tags">${dom.tags.map((t) => `<span class="tag ${t.kind}">${t.text}</span>`).join('')}</div>`
+            : ''
+        }
         <p>${dom.body}</p>
         <p class="basis-line">${dom.basis}</p>
       </article>`,
@@ -224,11 +279,12 @@ function yearAdvice(n, yr, yearPillar) {
     .join('')
   const monthsHtml = rep.months
     .map(
-      (mo) => `<article class="month-card">
+      (mo) => `<article class="month-card level-${mo.level === '상승' ? 'up' : mo.level === '주의' ? 'down' : 'mid'}">
         <div class="month-head">
           <strong>${mo.label}</strong>
           <span class="month-pillar">${mo.pillarName}월 (${mo.pillarHan})</span>
-          <span class="month-meta">${mo.stemGod} · ${mo.stage} · ${mo.relTag}</span>
+          <span class="month-badge ${mo.level === '상승' ? 'up' : mo.level === '주의' ? 'down' : 'mid'}">${mo.level} ${mo.score}</span>
+          <span class="month-meta">${mo.stemGod} · ${mo.stage}</span>
         </div>
         <p class="month-term">절기 기준: ${mo.termRange}</p>
         <p>${mo.body}</p>
@@ -237,10 +293,10 @@ function yearAdvice(n, yr, yearPillar) {
     )
     .join('')
   return `<div class="panel story year-report" id="advice">
-    ${banner(yr + '년 세운 · ' + rep.yearName, rep.diagnosis.summary, rep.diagnosis.body)}
+    ${banner(yr + '년 한 해 흐름 · ' + rep.yearName, rep.diagnosis.summary, rep.diagnosis.body)}
     <p class="basis-line">${rep.diagnosis.basis}</p>
     <article class="textblock">
-      <h3>${icon('spark')}총운</h3>
+      <h3>${icon('spark')}한 해 총운</h3>
       <p>${rep.overview}</p>
     </article>
     <div class="half-grid">
@@ -250,7 +306,7 @@ function yearAdvice(n, yr, yearPillar) {
         <p class="basis-line">${rep.firstHalf.basis}</p>
       </article>
       <article class="half-card">
-        <h3>후반기 흐름 (8~1월)</h3>
+        <h3>후반기 흐름 (8~이듬해 1월)</h3>
         <p>${rep.secondHalf.body}</p>
         <p class="basis-line">${rep.secondHalf.basis}</p>
       </article>
@@ -260,11 +316,38 @@ function yearAdvice(n, yr, yearPillar) {
       <div class="domain-grid">${domainsHtml}</div>
     </div>
     <div class="section-break">
-      <h3>${yr}년 월별 운세 (1월 ~ 12월)</h3>
+      <h3>${yr}년 월별 운세 (입춘 2월 ~ 이듬해 1월)</h3>
+      ${rhythmChart(rep.months)}
       <div class="month-grid">${monthsHtml}</div>
     </div>
-    ${note('세운과 원국 대조표', connections(n, yearPillar))}
+    ${note('올해 기운과 내 사주 대조표', connections(n, yearPillar))}
   </div>`
+}
+
+export function aiPromptText(c, p, when) {
+  const n = c.natal
+  const detail = readNatalDetail(n)
+  const vals = counts(n)
+  const s = season(fromWall(when, '12:00')[0])
+  const nb = nearBoundary(c, 15)
+  const pillarsText = [
+    `연주: ${name(n.year)}(${han(n.year)})`,
+    `월주: ${name(n.month)}(${han(n.month)})`,
+    `일주: ${name(n.day)}(${han(n.day)})`,
+    `시주: ${n.hour ? name(n.hour) + '(' + han(n.hour) + ')' : '시간 모름'}`,
+  ].join(' / ')
+  const elText = vals.map((v, i) => `${elements[i]} ${v}`).join(' · ')
+  return [
+    `[달결 사주 명식 요약]`,
+    `- 출생: 양력 ${pretty(p.date)} (음력 ${lunar(p.date)}) · ${p.time || '시간 모름'} · ${{ m: '남성', f: '여성' }[p.sex] || '성별 미선택'}`,
+    `- 보정: ${correction(p)}${nb ? ` (참고: ${nb.boundaryTime} 경계 ${nb.abs}분 ${nb.direction}, 인접 ${nb.adjacentBranch})` : ''}`,
+    `- 사주팔자: ${pillarsText}`,
+    `- 오행 분포: ${elText}`,
+    `- 성향 요약: ${detail.strength} / ${detail.climate} / 채울 기운: ${detail.favorable} / 공망: ${detail.voidText}`,
+    `- 기준 연도: ${s.yr}년 ${name(s.year)}(${han(s.year)})년`,
+    ``,
+    `위 사주 데이터를 바탕으로 ${s.yr}년 신년운세와 현실적인 조언을 친절하고 쉬운 현대 한국어로 심층 풀이해 줘.`,
+  ].join('\n')
 }
 
 function connections(n, transit) {
@@ -280,7 +363,7 @@ function connections(n, transit) {
       return `<div><dt>${pillarTitles[3 - i]} ${name(p)}</dt><dd>${traits.join(' · ') || '해당 없음'}</dd></div>`
     })
     .join('')
-  return `<h4>나의 원국과 ${name(transit)} 비교</h4>
+  return `<h4>내 사주와 ${name(transit)} 기운 비교</h4>
     <dl>${rows}</dl><p>같은 글자나 합과 충을 이루는 짝을 따로 표시했어요. 합은 어울림, 충은 조율의 관점에서 읽어요. 이 표는 보충 자료로, 길흉을 점수로 매기지 않아요.</p>`
 }
 function advice(n, transit, period, label) {

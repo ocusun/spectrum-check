@@ -1,5 +1,5 @@
 import { god, mainStem as roots, elements, name, han } from './engine.js'
-import { analyzeNatal, analyzeInteraction } from './theory.js'
+import { analyzeNatal, analyzeInteraction, zodiacAffinity, scoreMonth } from './theory.js'
 
 // 천간 십성은 큰 주제와 일, 지지 본기의 십성은 자원의 쓰임에 대응한 편집 기준이다.
 // 각 행은 일진, 월운, 세운, 대운 순이다. 피해나 이익을 예측하지 않는다.
@@ -464,18 +464,19 @@ function reasonFor(day, transit, index, main, base, meeting) {
   return [first, relation, detail[meeting], money].join(' ')
 }
 
+
 const STAGE_TONE = {
-  장생: '새로운 기운이 막 싹트는 출발점이라 호기심과 배움으로 문을 여는 흐름이에요.',
+  장생: '새로운 흐름이 막 시작되는 출발점이라 호기심과 배움으로 문을 여는 시기예요.',
   목욕: '감수성과 호기심이 예민해지며 주변 시선이나 분위기의 변화를 크게 느끼는 때예요.',
   관대: '자신감이 붙고 나만의 색깔을 바깥으로 드러내기 시작하는 성장의 자리예요.',
   건록: '스스로의 실력과 성실함이 가장 안정적으로 보상을 받는 탄탄한 시기예요.',
-  제왕: '기운이 정점에 달해 주도권을 쥐고 추진력을 발휘하기 좋지만 과욕을 경계할 때예요.',
-  쇠: '앞으로 내달리기보다 경험과 노하우를 정리하며 내실을 다지는 원숙한 자리예요.',
+  제왕: '에너지가 정점에 올라 주도권을 쥐고 추진력을 발휘하기 좋지만 과욕만 경계하면 돼요.',
+  쇠: '무작정 달리기보다 그동안 쌓은 경험과 노하우를 정리하며 내실을 다지는 원숙한 때예요.',
   병: '체력이나 집중력이 분산되기 쉬워 무리한 확장보다 선택과 집중이 필요한 흐름이에요.',
   사: '겉의 소란을 줄이고 생각의 깊이를 더하며 다음 판을 조용히 설계하는 때예요.',
   묘: '흩어진 자원과 결과를 갈무리해 안으로 단단히 저장하는 수렴의 시기예요.',
   절: '이전의 방식이 일단락되고 새로운 국면으로 전환할 여백이 열리는 자리예요.',
-  태: '아직 겉으로 드러나지 않은 구상과 가능성이 마음속에서 조용히 잉태되는 때예요.',
+  태: '아직 겉으로 드러나지 않은 구상과 가능성이 마음속에서 조용히 자라는 때예요.',
   양: '새로운 역할이나 환경을 맞이하기 전 기반을 기르고 숨을 고르는 준비의 자리예요.',
 }
 
@@ -488,43 +489,84 @@ const ELEMENT_DOMAIN = [
 ]
 
 const ELEMENT_HEALTH = [
-  '목(木) 기운의 균형과 관련해 간·담의 피로와 눈·근육의 긴장을 살피는 것이 좋습니다.',
-  '화(火) 기운의 흐름에 따라 심혈관 순환과 수면 리듬, 과열된 스트레스를 다스리는 관리가 어울립니다.',
-  '토(土) 기운의 변화와 맞물려 위장·소화기 리듬과 규칙적인 식습관을 지키는 편이 안전합니다.',
-  '금(金) 기운의 작동에 맞춰 호흡기·기관지와 피부 건조, 관절의 뭉침을 돌보는 습관이 좋습니다.',
-  '수(水) 기운의 흐름에 따라 신장·방광의 수분 대사와 하체 보온, 충분한 휴식이 중요합니다.',
+  '목(木) 기운 균형을 위해 눈의 피로와 어깨·근육 긴장, 간 컨디션을 가볍게 챙겨 주세요.',
+  '화(火) 기운 균형을 위해 수면 리듬과 심박·순환 관리, 과열된 스트레스 해소가 중요해요.',
+  '토(土) 기운 균형을 위해 위장·소화기 리듬과 규칙적인 식사 습관을 지키는 편이 안전해요.',
+  '금(金) 기운 균형을 위해 호흡기·기관지 보습과 피부 건조, 목·관절 스트레칭을 챙겨 주세요.',
+  '수(水) 기운 균형을 위해 충분한 수분 섭취와 하체 보온, 깊은 숙면으로 체력을 아껴 주세요.',
 ]
 
+const ELEMENT_WEALTH_STYLE = [
+  {
+    fields: '콘텐츠 기획·교육·브랜딩·디자인·스타트업 등 새 판을 키우는 분야',
+    leak: '흥미가 생긴 새 프로젝트나 장비에 성급히 지출하는 패턴',
+  },
+  {
+    fields: '마케팅·홍보·미디어·커뮤니티·강의·이벤트 등 사람과 시선이 모이는 분야',
+    leak: '분위기나 감정에 휩쓸린 즉흥 소비와 모임 지출',
+  },
+  {
+    fields: '부동산·공간 운영·중개·유통·데이터 관리·컨설팅 등 신뢰를 쌓는 분야',
+    leak: '지인 부탁이나 거절하기 어려운 보증·대납 지출',
+  },
+  {
+    fields: '금융·회계·IT 엔지니어링·법률·품질 관리·전문 기술 등 기준이 명확한 분야',
+    leak: '한 번에 큰 결정을 내리는 집중 투자나 과감한 교체 비용',
+  },
+  {
+    fields: 'IT·플랫폼·무역·리서치·전략 기획·창작·광고 등 흐름을 읽는 분야',
+    leak: '기분 전환용 소비와 충동적인 단기 투자',
+  },
+]
+
+const YEAR_MOTTO = {
+  비견: ['독립자강(獨立自强)', '내 기준과 페이스를 세워 스스로 판을 주도하는 해'],
+  겁재: ['동주공제(同舟共濟)', '경쟁 속에서 자극을 얻고 현명한 협업으로 크는 해'],
+  식신: ['수적천석(水滴穿石)', '꾸준한 실력과 일상의 루틴이 확실한 결과로 쌓이는 해'],
+  상관: ['파구혁신(破舊革新)', '익숙한 틀을 깨고 나만의 아이디어로 돌파구를 여는 해'],
+  편재: ['광개토지(廣開土地)', '활동 무대와 인맥이 넓어지며 새 기회가 들어오는 해'],
+  정재: ['적토성산(積土成山)', '들인 노력만큼 정직한 보상과 안정이 차곡차곡 쌓이는 해'],
+  편관: ['전화위복(轉禍爲福)', '부담스러운 과제를 넘어 한 단계 더 단단해지는 해'],
+  정관: ['명실상부(名實相符)', '성실한 태도와 신뢰가 직함·평가·명예로 돌아오는 해'],
+  편인: ['온고지신(溫故知新)', '남다른 시선과 깊이 있는 탐구가 나만의 무기가 되는 해'],
+  정인: ['후적박발(厚積薄發)', '배움과 귀인의 도움으로 다음 도약의 뿌리를 내리는 해'],
+}
+
 const GOD_WORK = {
-  비견: '주체성이 강해져 남의 눈치보다 내가 세운 기준대로 밀고 나가는 힘이 커집니다. 다만 동료나 협업자와 역할이 겹칠 수 있으니 권한과 책임을 미리 선 긋는 편이 깔끔합니다.',
+  비견: '주체성이 강해져 남의 눈치보다 내가 세운 기준대로 밀고 나가는 힘이 커집니다. 다만 동료와 역할이 겹칠 수 있으니 권한과 책임을 미리 선 긋는 편이 깔끔해요.',
   겁재: '주변의 경쟁 구도나 공동 프로젝트가 활발해지며 자극을 받는 시기입니다. 무리한 동업이나 자금 분산은 피하고, 실력을 나누며 시너지를 낼 수 있는 협업을 고르세요.',
-  식신: '꾸준한 실행력과 전문성이 결과물로 이어지는 흐름입니다. 화려한 한 방보다 매일 쌓이는 루틴과 성실한 아웃풋이 평가와 보상으로 돌아옵니다.',
-  상관: '기존의 관행이나 틀을 깨는 아이디어와 표현력이 돋보입니다. 다만 직설적인 말이나 성급한 비판이 마찰을 부를 수 있으니 대안과 근거를 함께 제시하면 설득력이 배가됩니다.',
-  편재: '활동 반경이 넓어지고 새로운 시장이나 부수적인 기회, 인맥을 통한 정보 교류가 늘어납니다. 들어오는 기회를 모두 쥐려 하기보다 실현 가능한 핵심 1~2건에 집중하는 것이 유리합니다.',
-  정재: '들인 시간과 노력만큼 정직한 대가가 따르는 안정적인 흐름입니다. 성실한 관리와 꼼꼼한 계약·수치 점검이 신뢰와 실질적인 이익을 지켜 줍니다.',
+  식신: '꾸준한 실행력과 전문성이 결과물로 이어지는 흐름입니다. 화려한 한 방보다 매일 쌓이는 루틴과 성실한 아웃풋이 평가와 보상으로 돌아와요.',
+  상관: '기존의 관행이나 틀을 깨는 아이디어와 표현력이 돋보입니다. 다만 직설적인 말이나 성급한 비판은 마찰을 부를 수 있으니 대안과 근거를 함께 제시하면 설득력이 배가돼요.',
+  편재: '활동 반경이 넓어지고 새로운 시장이나 부수적인 기회, 인맥을 통한 정보 교류가 늘어납니다. 들어오는 기회를 모두 쥐려 하기보다 실현 가능한 핵심 1~2건에 집중하는 것이 유리해요.',
+  정재: '들인 시간과 노력만큼 정직한 대가가 따르는 안정적인 흐름입니다. 성실한 관리와 꼼꼼한 계약·수치 점검이 신뢰와 실질적인 이익을 지켜 줘요.',
   편관: '책임과 압박이 커지거나 까다로운 과제를 맡게 될 수 있지만, 이를 넘기면 위상이 한 단계 올라갑니다. 혼자 다 짊어지기보다 우선순위를 나누고 원칙대로 대응하세요.',
-  정관: '조직 내 질서, 명예, 평가와 직결되는 운이 들어옵니다. 약속과 절차를 지키는 태도가 승진이나 공식적인 인정, 좋은 평판으로 이어지기 쉽습니다.',
-  편인: '남다른 통찰과 기획력, 비주류 분야에서 빛나는 감각이 살아납니다. 다만 생각이 너무 많아 실행이 늦어질 수 있으니 작은 결과물부터 세상에 내놓는 편이 좋습니다.',
+  정관: '조직 내 질서, 명예, 평가와 직결되는 운이 들어옵니다. 약속과 절차를 지키는 태도가 승진이나 공식적인 인정, 좋은 평판으로 이어지기 쉬워요.',
+  편인: '남다른 통찰과 기획력, 남들이 놓치는 틈새 감각이 살아납니다. 다만 생각이 너무 많아 실행이 늦어질 수 있으니 작은 결과물부터 세상에 내놓는 편이 좋아요.',
   정인: '배움, 자격, 문서, 윗사람이나 기관의 도움을 받기 좋은 흐름입니다. 조급하게 움직이기보다 공부하고 자격을 갖추며 든든한 지원군을 확보하는 데 힘을 쓰세요.',
 }
 
 const GOD_MONEY = {
   비견: '지출과 분담이 겹치기 쉬운 구조라 공동 지출이나 지인 간 금전 거래에는 분명한 선을 두는 편이 안전합니다.',
-  겁재: '예상치 못한 경조사나 지출, 경쟁 비용이 생길 수 있습니다. 현금 유동성을 넉넉히 확보하고 충동적인 지출을 막는 방어가 우선입니다.',
-  식신: '자신의 기술·콘텐츠·꾸준한 노동에서 안정적인 현금 흐름이 만들어집니다. 부업이나 장기적인 수익 파이프라인을 다지기에 적합합니다.',
+  겁재: '예상치 못한 경조사나 지출, 경쟁 비용이 생길 수 있습니다. 현금 여유를 넉넉히 확보하고 충동적인 지출을 막는 방어가 우선이에요.',
+  식신: '자신의 기술·콘텐츠·꾸준한 작업에서 안정적인 현금 흐름이 만들어집니다. 부업이나 장기적인 수익 파이프라인을 다지기에 적합해요.',
   상관: '아이디어와 말솜씨, 새로운 시도가 수익으로 연결될 수 있지만 변동 폭도 큽니다. 초기 투자 비용을 작게 잡아 리스크를 관리하세요.',
-  편재: '큰 흐름의 자금 운용이나 거래 기회가 열립니다. 다만 들어오는 만큼 나가는 속도도 빠를 수 있으니 계약서와 손익 분기점을 냉정히 따져야 합니다.',
-  정재: '고정 수입과 저축, 알뜰한 자산 관리가 빛을 발합니다. 무리한 고수익 투자보다 확실한 현금 흐름과 지출 통제가 자산을 불립니다.',
-  편관: '규제나 세금, 고정비 부담을 점검하게 되는 때입니다. 외형을 키우기보다 부채나 불필요한 비용을 정리해 재무 체력을 다지는 편이 낫습니다.',
-  정관: '안정적인 급여, 공식 계약, 제도권 내 거래에서 신뢰를 바탕으로 한 수입이 유지됩니다. 투명한 기록과 정직한 절차가 재물을 지킵니다.',
+  편재: '큰 흐름의 자금 운용이나 거래 기회가 열립니다. 다만 들어오는 만큼 나가는 속도도 빠를 수 있으니 계약서와 손익 분기점을 냉정히 따져야 해요.',
+  정재: '고정 수입과 저축, 알뜰한 자산 관리가 빛을 발합니다. 무리한 고수익 투자보다 확실한 현금 흐름과 지출 통제가 자산을 불려 줍니다.',
+  편관: '세금이나 고정비, 계약 조건을 점검하게 되는 때입니다. 외형을 키우기보다 부채나 불필요한 비용을 정리해 재무 체력을 다지는 편이 나아요.',
+  정관: '안정적인 급여, 공식 계약, 제도권 내 거래에서 신뢰를 바탕으로 한 수입이 유지됩니다. 투명한 기록과 정직한 절차가 재산을 지켜 줍니다.',
   편인: '특수 정보나 전문 지식, 틈새 아이디어를 활용한 수익을 모색하기 좋습니다. 다만 검증되지 않은 소문이나 급한 투자 권유는 한 번 더 의심하세요.',
-  정인: '문서·부동산·장기 적립이나 교육 투자가 어울리는 시기입니다. 당장의 현금 회전보다 자산의 가치를 높이고 지키는 전략이 유리합니다.',
+  정인: '문서·부동산·장기 적립이나 교육 투자가 어울리는 시기입니다. 당장의 현금 회전보다 자산의 가치를 높이고 지키는 전략이 유리해요.',
 }
 
+// 괄호 주석(예: 임수(壬), 정관(12운성 양))을 제거한 뒤 마지막 한글의 받침을 정확히 판별
 function hasBatchim(word) {
   if (!word) return false
-  const ch = word.charCodeAt(word.length - 1)
-  if (ch >= 0xac00 && ch <= 0xd7a3) return (ch - 0xac00) % 28 !== 0
+  const cleaned = word.replace(/\([^)]*\)/g, '').trim()
+  if (!cleaned) return false
+  for (let i = cleaned.length - 1; i >= 0; i--) {
+    const ch = cleaned.charCodeAt(i)
+    if (ch >= 0xac00 && ch <= 0xd7a3) return (ch - 0xac00) % 28 !== 0
+  }
   return false
 }
 const josa = (word, a, b) => word + (hasBatchim(word) ? a : b)
@@ -555,6 +597,13 @@ function summarizeRelations(inter) {
   return notes
 }
 
+function matchedElements(transitEl, favorable) {
+  const uniq = [...new Set(transitEl.filter((e) => favorable.includes(e)))]
+  return uniq
+}
+
+const DIRECTION_BY_EL = ['동쪽', '남쪽', '가까운 생활권', '서쪽', '북쪽']
+
 export function fortune(natal, transit, period) {
   const index = periodIndex.get(period)
   if (index === undefined) throw new RangeError('운세의 기간을 확인해 주세요.')
@@ -565,27 +614,27 @@ export function fortune(natal, transit, period) {
   const [title, overviewBase, workBase] = themes[main][index]
   const nInfo = analyzeNatal(natal)
   const inter = analyzeInteraction(natal, transit)
-  const helpsNeed = inter.transitEl.some((e) => nInfo.favorable.includes(e))
+  const matched = matchedElements(inter.transitEl, nInfo.favorable)
   const relNotes = summarizeRelations(inter)
 
   const overview =
     overviewBase +
     ' ' +
     STAGE_TONE[inter.stage] +
-    (helpsNeed
-      ? ' 원국에 필요한 ' + elements[nInfo.favorable[0]] + ' 기운이 보태져 흐름을 타기 한결 수월합니다.'
+    (matched.length
+      ? ` 내 사주에 잘 맞는 ${matched.map((e) => elements[e]).join('·')} 기운이 보태져 흐름을 타기 한결 수월합니다.`
       : '')
 
   const work =
     workBase +
     ' ' +
     GOD_WORK[main] +
-    (inter.rootedInNatal ? ' 운의 천간이 원국 지장간에 뿌리를 두고 있어 실제 일과 성과로 이어지는 힘이 분명합니다.' : '')
+    (inter.rootedInNatal ? ' 이번 운의 주제가 타고난 잠재력과 잘 연결되어 실제 성과로 이어지기 좋아요.' : '')
 
   const love =
     meetings[meeting][index] +
     (relNotes.length
-      ? ' 원국과는 ' + relNotes.slice(0, 2).join(', ') + ' 관계가 맞물려 주변과의 조율이 중요한 대목으로 떠오릅니다.'
+      ? ' 타고난 사주와 기운이 맞물리는 시기라 주변과의 호흡 조율이 중요한 포인트가 돼요.'
       : '')
 
   const money = resources[base][index] + ' ' + GOD_MONEY[base]
@@ -606,67 +655,118 @@ export function fortune(natal, transit, period) {
   }
 }
 
+const MONTH_OPENERS_HELP = [
+  (el, g1, g2) => `내 사주에 꼭 맞는 ${el} 기운이 들어오며 ${g1}·${g2}의 흐름이 매끄럽게 살아나는 달이에요.`,
+  (el, g1, g2) => `기다리던 ${el} 기운이 보태져 ${g1}의 추진력과 ${g2}의 현실 감각이 좋은 합을 이룹니다.`,
+  (el, g1, g2) => `필요한 ${el} 기운이 채워지면서 ${g1}·${g2} 방면으로 막혀 있던 일에 숨통이 트이는 시기예요.`,
+]
+
+const MONTH_OPENERS_STEADY = [
+  (g1, g2, stage) => `${josa(g1, '과', '와')} ${g2}(${stage})의 기운이 들어와 무리한 확장보다 지금 하는 일의 완성도를 높이기 좋아요.`,
+  (g1, g2, stage) => `${josa(g1, '과', '와')} ${g2}(${stage}) 흐름 속에서 속도를 살짝 늦추고 내실을 다지면 오히려 득이 커지는 달이에요.`,
+  (g1, g2, stage) => `${g1}의 에너지가 ${josa(g2, '으로', '로')}(${stage}) 이어지며, 기본기와 루틴을 지킬수록 안정감이 돋보이는 시기입니다.`,
+]
+
+const MONTH_CLASH_LINES = [
+  (label) => `${josa(label, '이', '가')} 걸려 일정이 갑자기 바뀌거나 의견이 부딪힐 수 있으니, 중요한 계약이나 결정은 하루 여유를 두세요.`,
+  (label) => `${josa(label, '이', '가')} 작용해 주변 변화가 크게 느껴질 수 있어요. 감정적으로 반응하기보다 사실 확인을 먼저 하는 편이 안전합니다.`,
+  (label) => `${josa(label, '이', '가')} 들어와 기존 방식이 흔들릴 수 있지만, 낡은 습관이나 비효율을 정리할 좋은 계기로 삼아 보세요.`,
+]
+
+const MONTH_COMBINE_LINES = [
+  (label) => `${josa(label, '이', '가')} 이루어져 반가운 제안이나 협업, 마음을 나눌 좋은 인연의 소식이 닿기 쉬워요.`,
+  (label) => `${josa(label, '이', '가')} 맞물려 주변의 협조를 얻기 수월하니 혼자 고민하던 일을 함께 풀어 보세요.`,
+  (label) => `${josa(label, '이', '가')} 자연스럽게 이어져 대화와 거래가 부드럽게 풀리고 신뢰가 쌓이는 흐름입니다.`,
+]
+
+const MONTH_HYUNG_LINES = [
+  (label) => `${label}의 영향으로 사소한 디테일에서 피로가 쌓일 수 있으니 문서·약속과 컨디션을 꼼꼼히 챙기세요.`,
+  (label) => `${label} 기운이 있어 서두르면 실수가 나오기 쉬워요. 체크리스트로 한 번 더 점검하면 무난히 넘깁니다.`,
+]
+
 export function yearReport(natal, year, yearPillar, monthlyPillars) {
   const nInfo = analyzeNatal(natal)
   const yInter = analyzeInteraction(natal, yearPillar)
   const me = stems[natal.day.s]
   const yName = name(yearPillar) + '(' + han(yearPillar) + ')'
   const yRel = summarizeRelations(yInter)
-
-  const missingText = nInfo.missing.length
-    ? nInfo.missing.map((e) => elements[e]).join('·') + ' 기운이 원국에 드러나지 않아'
-    : '오행이 고루 자리한 편이라'
-  const excessText = nInfo.excess.length
-    ? nInfo.excess.map((e) => elements[e]).join('·') + ' 기운이 강하게 쏠려 있어'
-    : '특정 오행의 극단적 쏠림 없이'
+  const [mottoHanja, mottoEasy] = YEAR_MOTTO[yInter.stemGod]
 
   const needLabel = nInfo.favorable.map((e) => elements[e]).join('·')
-  const yHelps = yInter.transitEl.some((e) => nInfo.favorable.includes(e))
+  const yMatched = matchedElements(yInter.transitEl, nInfo.favorable)
+  const yHelps = yMatched.length > 0
+
+  const balanceLine = (() => {
+    const parts = []
+    if (nInfo.missing.length) {
+      parts.push(`타고난 사주에 ${nInfo.missing.map((e) => elements[e]).join('·')} 기운이 비어 있고`)
+    }
+    if (nInfo.unhelpfulExcess.length) {
+      parts.push(`${nInfo.unhelpfulExcess.map((e) => elements[e]).join('·')} 기운은 강한 편이라`)
+    }
+    if (!parts.length) {
+      return `오행의 큰 치우침은 적지만 ${needLabel} 기운을 챙겨 줄 때 가장 편안하게 풀리는 구성이에요.`
+    }
+    return `${parts.join(', ')} ${needLabel} 기운으로 균형을 맞춰 주는 것이 핵심이에요.`
+  })()
 
   const diagnosis = {
-    summary: `${me} 일간이 ${nInfo.climate} 계절에 태어난 ${nInfo.strength} 명식입니다.`,
+    motto: mottoHanja,
+    summary: `${mottoHanja} — ${mottoEasy}`,
     body:
-      `일간 ${me}을 기준으로 월령의 ${nInfo.deukryeong ? '생조를 얻어(득령)' : '기운을 설기·제어받으며'} 전체적으로 ${nInfo.strength}한 균형을 이루고 있습니다. ` +
-      `원국에서는 ${missingText} ${excessText} ${needLabel} 기운으로 균형을 맞추는 것이 핵심입니다. ` +
-      `${year}년 ${yName} 세운은 일간에 천간 ${yInter.stemGod}, 지지 본기 ${yInter.branchGod}(12운성 ${yInter.stage})로 들어오며, ` +
+      `${josa(me, '을', '를')} 타고난 ${nInfo.climateEasy}의 ${nInfo.strengthEasy} 기질입니다. ` +
+      `${balanceLine} ` +
+      `${year}년 ${yName} 한 해는 ${josa(yInter.stemGod, '과', '와')} ${josa(yInter.branchGod, '이', '가')} 함께 움직이며, ` +
       (yHelps
-        ? `원국에 필요한 ${needLabel} 기운을 직접 보태 주어 막혔던 흐름에 숨통이 트이는 해입니다.`
-        : `기존 강점을 조절하고 부족한 ${needLabel} 기운을 스스로 보완해 가며 균형을 잡아야 하는 해입니다.`),
-    basis: `억부 ${nInfo.strength}(점수 ${nInfo.score}) · 조후 ${nInfo.climate} · 보완 오행 ${needLabel} · 세운 ${yName} (${yInter.stemGod}/${yInter.branchGod}, 12운성 ${yInter.stage}${yRel.length ? ', ' + yRel.join(' · ') : ''})`,
+        ? `내 사주에 꼭 필요한 ${yMatched.map((e) => elements[e]).join('·')} 기운을 직접 채워 주어 막혔던 흐름에 숨통이 트이는 해예요.`
+        : `기존의 강점을 잘 조절하고 부족한 ${needLabel} 기운을 스스로 챙기며 균형을 잡아 가는 해예요.`),
+    basis: `에너지 ${nInfo.strength}(${nInfo.score}점) · 계절 온도 ${nInfo.climate} · 채울 오행 ${needLabel} · 세운 ${yName} (${yInter.stemGod}/${yInter.branchGod}, 12운성 ${yInter.stage}${yRel.length ? ', ' + yRel.join(' · ') : ''})`,
   }
 
   const overview =
     `${year}년은 ${yInter.stemGod}의 주제와 ${yInter.branchGod}의 현실적 기반이 함께 움직이는 해입니다. ` +
     `${STAGE_TONE[yInter.stage]} ` +
     (yInter.stemCombines.length
-      ? `천간에서 ${yInter.stemCombines.map((x) => `${josa(x.target, '과', '와')} ${josa(x.name, '이', '가')}`).join(', ')} 이루어져 새로운 인연이나 계약, 역할 변화가 자연스럽게 찾아올 수 있습니다. `
+      ? `${yInter.stemCombines.map((x) => `${x.easy} 자리와 ${josa(x.name, '이', '가')}`).join(', ')} 이어져 새로운 인연이나 계약, 역할 변화가 자연스럽게 찾아올 수 있어요. `
       : '') +
     (yInter.clashes.length
-      ? `지지에 ${yInter.clashes.map((x) => `${x.target}(${x.domain})과 ${x.name}`).join(', ')}이 걸려 기존 환경이나 방식을 다시 점검하고 재편하는 계기가 분명하게 드러납니다. `
+      ? `${yInter.clashes.map((x) => `${x.easy} 자리에 ${josa(x.name, '이', '가')}`).join(', ')} 걸려 익숙했던 환경이나 방식을 점검하고 새롭게 정리하는 전환점이 분명하게 드러납니다. `
       : yInter.sixCombines.length
-        ? `지지에 ${yInter.sixCombines.map((x) => `${x.target}(${x.domain})과 ${x.name}`).join(', ')}이 들어와 주변과의 결속과 실질적인 협력이 탄탄해집니다. `
-        : `원국과 극단적인 충돌이 적어 자신의 페이스를 유지하며 차근차근 계획을 실행하기에 좋습니다. `) +
+        ? `${yInter.sixCombines.map((x) => `${x.easy} 자리에 ${josa(x.name, '이', '가')}`).join(', ')} 들어와 주변과의 결속과 실질적인 협력이 탄탄해집니다. `
+        : `타고난 사주와 큰 충돌이 적어 내 페이스를 지키며 차근차근 계획을 실행하기 좋아요. `) +
     (yInter.isVoid
-      ? `다만 세운 지지가 일주 기준 공망에 해당하므로, 거창한 목표보다 눈앞의 실질적인 결과와 내실을 먼저 챙기는 태도가 필요합니다.`
-      : `지장간(${yInter.hidden.map((h) => h.name + '·' + h.god).join(', ')})의 기운이 시기마다 순차적으로 드러나므로 계절별 흐름을 타면 성과가 또렷해집니다.`)
+      ? `다만 올해는 비움의 기운(공망)이 함께 들어오므로, 거창한 목표보다 눈앞의 실질적인 결과와 내실을 먼저 챙기는 태도가 필요합니다.`
+      : `안쪽에 숨어 있던 ${yInter.hidden.map((h) => h.god).join('·')} 기운이 계절마다 차례로 드러나므로, 월별 리듬을 타면 성과가 또렷해져요.`)
 
-  // 전반기(2~7월)와 후반기(8~1월) 실제 월운 분석
-  const monthAnalyses = monthlyPillars.map((m) => {
+  // 12개월 실제 월운 분석 + 점수 산출
+  const monthAnalyses = monthlyPillars.map((m, idx) => {
     const mInter = analyzeInteraction(natal, m.pillar)
-    const mHelps = mInter.transitEl.some((e) => nInfo.favorable.includes(e))
+    const matched = matchedElements(mInter.transitEl, nInfo.favorable)
     const mRels = summarizeRelations(mInter)
-    return { ...m, inter: mInter, helps: mHelps, rels: mRels }
+    const score = scoreMonth(nInfo, mInter)
+    return { ...m, idx, inter: mInter, matched, helps: matched.length > 0, rels: mRels, score }
   })
 
-  const firstMonths = monthAnalyses.filter((m) => m.month >= 2 && m.month <= 7)
-  const secondMonths = monthAnalyses.filter((m) => m.month >= 8 || m.month === 1)
+  // 입춘(2월) ~ 소서(7월) = 전반기, 입추(8월) ~ 이듬해 소한(1월) = 후반기
+  const firstMonths = monthAnalyses.slice(0, 6)
+  const secondMonths = monthAnalyses.slice(6, 12)
 
+  // 좋은 달과 주의할 달이 절대 겹치지 않도록 점수·충돌 기준 분리 선별
   const pickHighlights = (arr) => {
-    const good = arr.filter((m) => m.helps || m.inter.sixCombines.length || m.inter.trios.length)
-    const caution = arr.filter((m) => m.inter.clashes.length || m.inter.hyungs.length)
+    const cautionPool = arr
+      .filter((m) => m.inter.clashes.length || m.inter.hyungs.length || m.score <= 62)
+      .sort((a, b) => a.score - b.score)
+    const caution = cautionPool.slice(0, 2)
+    const cautionSet = new Set(caution.map((m) => m.label))
+
+    const goodPool = arr
+      .filter((m) => !cautionSet.has(m.label) && (m.score >= 74 || m.helps || m.inter.sixCombines.length || m.inter.trios.length))
+      .sort((a, b) => b.score - a.score)
+    const good = goodPool.slice(0, 2)
+
     return {
-      goodLabels: good.slice(0, 2).map((m) => `${m.month}월(${name(m.pillar)})`),
-      cautionLabels: caution.slice(0, 2).map((m) => `${m.month}월(${name(m.pillar)})`),
+      goodLabels: good.map((m) => `${m.label}(${name(m.pillar)})`),
+      cautionLabels: caution.map((m) => `${m.label}(${name(m.pillar)})`),
     }
   }
 
@@ -675,107 +775,172 @@ export function yearReport(natal, year, yearPillar, monthlyPillars) {
 
   const firstHalf = {
     body:
-      `입춘 이후 봄·여름(2~7월) 구간은 목·화 기운이 순환하며 새로운 시도와 대외 활동이 넓어지는 시기입니다. ` +
+      `입춘 이후 봄·여름(2~7월)은 새로운 시도와 대외 활동이 넓어지는 구간이에요. ` +
       (fh.goodLabels.length
-        ? `특히 ${fh.goodLabels.join(', ')}에는 원국과 조화를 이루거나 필요한 기운이 보태져 추진력이 붙고 주변의 협조를 얻기 좋습니다. `
-        : `상반기에는 급하게 결론을 내기보다 기초 자료를 모으고 실력을 다지는 과정이 밑거름이 됩니다. `) +
+        ? `특히 ${fh.goodLabels.join(', ')}에는 흐름이 순조롭게 받쳐 주어 추진력이 붙고 주변의 협조를 얻기 좋습니다. `
+        : `상반기에는 급하게 결론을 내기보다 기초 자료를 모으고 실력을 다지는 과정이 밑거름이 돼요. `) +
       (fh.cautionLabels.length
-        ? `반면 ${fh.cautionLabels.join(', ')} 무렵에는 원국과의 충·형 작용으로 일정 변경이나 의견 마찰이 생길 수 있으니 계약·약속을 한 번 더 확인하세요.`
-        : `큰 충돌 없이 완만한 상승 곡선을 그릴 수 있는 상반기이므로, 초기에 세운 원칙을 꾸준히 밀고 나가면 좋습니다.`),
-    basis: `양력 2~7월 절기 월운(${firstMonths.map((m) => `${m.month}월 ${name(m.pillar)}`).join(' · ')})과 원국 합·충·보완 오행 대조`,
+        ? `반면 ${fh.cautionLabels.join(', ')} 무렵에는 일정 변경이나 의견 마찰이 생기기 쉬우니 계약·약속을 한 번 더 확인하세요.`
+        : `큰 충돌 없이 완만한 흐름을 탈 수 있는 상반기이므로 초기에 세운 원칙을 꾸준히 밀고 나가면 좋아요.`),
+    basis: `2~7월 절기 월운(${firstMonths.map((m) => `${m.label} ${name(m.pillar)}`).join(' · ')}) 대조`,
   }
 
   const secondHalf = {
     body:
-      `입추 이후 가을·겨울(8~1월) 구간은 금·수 기운이 자리 잡으며 상반기에 벌여 놓은 일을 정리하고 실속을 거두는 시기입니다. ` +
+      `입추 이후 가을·겨울(8~이듬해 1월)은 상반기에 벌여 놓은 일을 정리하고 실속을 거두는 구간이에요. ` +
       (sh.goodLabels.length
-        ? `${sh.goodLabels.join(', ')}에는 결실이 구체화되거나 문서·계약·평판 면에서 반가운 진전이 기대됩니다. `
-        : `하반기에는 외형 확장보다 이미 손에 쥔 자원과 관계를 단단히 지키는 편이 유리합니다. `) +
+        ? `${sh.goodLabels.join(', ')}에는 결실이 눈에 보이거나 문서·계약·평판 면에서 반가운 진전이 기대됩니다. `
+        : `하반기에는 외형 확장보다 이미 손에 쥔 자원과 관계를 단단히 지키는 편이 유리해요. `) +
       (sh.cautionLabels.length
-        ? `다만 ${sh.cautionLabels.join(', ')}에는 변동수나 피로 누적이 겹칠 수 있으니 무리한 투자나 감정적 결단은 피하고 체력을 안배하세요.`
-        : `흐름이 차분하게 수렴하는 하반기이므로 연말까지 안정적으로 마무리를 지을 수 있습니다.`),
-    basis: `양력 8~1월 절기 월운(${secondMonths.map((m) => `${m.month}월 ${name(m.pillar)}`).join(' · ')})과 원국 합·충·보완 오행 대조`,
+        ? `다만 ${sh.cautionLabels.join(', ')}에는 변동수나 피로 누적이 겹칠 수 있으니 무리한 투자나 감정적 결단은 피하고 체력을 아끼세요.`
+        : `흐름이 차분하게 정리되는 하반기이므로 연말까지 안정적으로 마무리를 지을 수 있어요.`),
+    basis: `8~이듬해 1월 절기 월운(${secondMonths.map((m) => `${m.label} ${name(m.pillar)}`).join(' · ')}) 대조`,
   }
+
+  // 영역별 기회월 / 주의월 자동 추출
+  const topGoodAll = [...monthAnalyses].sort((a, b) => b.score - a.score)
+  const topCautionAll = [...monthAnalyses].sort((a, b) => a.score - b.score)
+  const pickDomainMonths = (goodPred, cautionPred) => {
+    const g = topGoodAll.filter(goodPred).slice(0, 2)
+    const gSet = new Set(g.map((m) => m.label))
+    const c = topCautionAll.filter((m) => !gSet.has(m.label) && cautionPred(m)).slice(0, 2)
+    return {
+      good: g.map((m) => m.shortLabel),
+      caution: c.map((m) => m.shortLabel),
+    }
+  }
+
+  const workMonths = pickDomainMonths(
+    (m) => ['정관', '편관', '식신', '정인'].includes(m.inter.stemGod) || m.score >= 78,
+    (m) => m.inter.clashes.some((x) => x.target === '월주') || m.inter.hyungs.length > 0 || m.score <= 62,
+  )
+  const moneyMonths = pickDomainMonths(
+    (m) => ['정재', '편재', '식신'].includes(m.inter.branchGod) || m.helps,
+    (m) => ['겁재', '비견'].includes(m.inter.stemGod) || m.inter.clashes.length > 0,
+  )
+  const loveMonths = pickDomainMonths(
+    (m) => m.inter.sixCombines.length > 0 || m.inter.stemCombines.length > 0,
+    (m) => m.inter.clashes.some((x) => x.target === '일주') || m.inter.clashes.length > 0,
+  )
+  const healthMonths = pickDomainMonths(
+    (m) => m.helps && !m.inter.clashes.length,
+    (m) => m.inter.clashes.length > 0 || m.inter.hyungs.length > 0 || ['병', '사', '절'].includes(m.inter.stage),
+  )
+  const moveMonths = pickDomainMonths(
+    (m) => [2, 5, 8, 11].includes(m.pillar.b) || m.inter.trios.length > 0,
+    (m) => m.inter.isVoid || m.inter.clashes.length >= 2,
+  )
+  const goalMonths = pickDomainMonths(
+    (m) => ['건록', '제왕', '관대', '장생'].includes(m.inter.stage) || m.score >= 80,
+    (m) => m.inter.isVoid || m.score <= 60,
+  )
 
   const monthClashCount = yInter.clashes.filter((x) => x.target === '월주').length
   const dayClashCount = yInter.clashes.filter((x) => x.target === '일주').length
+  const zodiac = zodiacAffinity(natal)
+  const wealthStyle = ELEMENT_WEALTH_STYLE[nInfo.meEl]
+  const healthTargetEl = nInfo.missing[0] ?? nInfo.unhelpfulExcess[0] ?? nInfo.meEl
 
   const domains = [
     {
       key: 'work',
-      title: '직장 · 관록운',
+      title: '직장 · 커리어운',
       icon: 'work',
+      tags: [
+        workMonths.good.length ? { kind: 'good', text: `기회월 ${workMonths.good.join('·')}` } : null,
+        workMonths.caution.length ? { kind: 'caution', text: `조율월 ${workMonths.caution.join('·')}` } : null,
+      ].filter(Boolean),
       body:
         GOD_WORK[yInter.stemGod] +
         ' ' +
         (monthClashCount
-          ? '특히 월주(직장·사회궁)에 충이 걸려 부서 이동, 업무 방식 개편, 이직 고민 등 환경의 변화가 따르기 쉽습니다. 변화를 두려워하기보다 더 나은 역할로 옮겨 가는 기회로 삼으세요.'
+          ? '특히 사회생활 자리에 변화의 바람이 들어와 부서 이동, 업무 개편, 이직 고민이 따르기 쉬워요. 변화를 피하기보다 더 나은 역할로 옮겨 가는 기회로 삼아 보세요.'
           : yInter.sixCombines.some((x) => x.target === '월주')
-            ? '월주(사회궁)가 육합으로 이어져 상사나 동료, 거래처와의 손발이 잘 맞고 협업 성과가 인정받기 좋습니다.'
-            : '지지의 ' + yInter.branchGod + ' 기운이 뒷받침되므로, 맡은 자리에서 꾸준한 전문성을 쌓으면 평판이 자연스럽게 올라갑니다.'),
-      basis: `세운 천간 ${yInter.stemGod} + 지지 본기 ${yInter.branchGod} + 월주 ${name(natal.month)} 작용`,
+            ? '사회생활 자리가 주변과 잘 맞물려 상사·동료·거래처와의 협업 성과가 인정받기 좋습니다.'
+            : `${yInter.branchGod} 기운이 바닥을 받쳐 주므로 맡은 자리에서 꾸준한 전문성을 쌓으면 평판이 자연스럽게 올라가요.`),
+      basis: `세운 천간 ${yInter.stemGod} + 지지 ${yInter.branchGod} + 월주 ${name(natal.month)} 작용`,
     },
     {
       key: 'money',
-      title: '재물 · 사업운',
+      title: '재물 · 머니운',
       icon: 'money',
+      tags: [
+        moneyMonths.good.length ? { kind: 'good', text: `수익월 ${moneyMonths.good.join('·')}` } : null,
+        moneyMonths.caution.length ? { kind: 'caution', text: `지출주의 ${moneyMonths.caution.join('·')}` } : null,
+      ].filter(Boolean),
       body:
         GOD_MONEY[yInter.branchGod] +
-        ' ' +
+        ` 타고난 기질상 ${wealthStyle.fields}에서 강점이 드러나며, ${josa(wealthStyle.leak, '을', '를')} 특히 경계하면 돈이 잘 모입니다. ` +
         (yInter.revealedFromBranch.length
-          ? `세운 지장간의 ${yInter.revealedFromBranch.map((x) => x.god).join('·')} 기운이 원국 천간에 이미 드러나 있어, 구상만 하던 수익 계획이 실제 거래나 현금 흐름으로 연결될 가능성이 높습니다.`
-          : `당장 큰 수익을 좇아 무리하게 판을 키우기보다 고정 지출을 줄이고 검증된 수익원을 다지는 전략이 재산을 지켜 줍니다.`),
-      basis: `세운 지지 본기 ${yInter.branchGod} · 지장간(${yInter.hidden.map((h) => h.name + ' ' + h.god).join(', ')}) 투간 여부`,
+          ? `올해 숨어 있던 ${yInter.revealedFromBranch.map((x) => x.god).join('·')} 기운이 밖으로 드러나 구상만 하던 수익 계획이 실제 현금 흐름으로 이어질 가능성이 높아요.`
+          : `당장 판을 크게 벌이기보다 고정 지출을 줄이고 검증된 수익원을 다지는 전략이 자산을 지켜 줍니다.`),
+      basis: `세운 지지 ${yInter.branchGod} · 숨은 기운(${yInter.hidden.map((h) => h.name + ' ' + h.god).join(', ')})`,
     },
     {
       key: 'love',
-      title: '연애 · 대인관계운',
+      title: '연애 · 인간관계운',
       icon: 'love',
+      tags: [
+        loveMonths.good.length ? { kind: 'good', text: `인연월 ${loveMonths.good.join('·')}` } : null,
+        { kind: 'good', text: `케미 좋은 띠 ${zodiac.best.join('·')}` },
+        { kind: 'caution', text: `신중할 띠 ${zodiac.caution.join('·')}` },
+      ].filter(Boolean),
       body:
         (yInter.stemCombines.length || yInter.sixCombines.length
-          ? `원국과 합(${[...yInter.stemCombines, ...yInter.sixCombines].map((x) => x.name).join(', ')})이 형성되어 새로운 사람을 만나거나 기존 관계가 한층 가까워지는 계기가 많습니다. `
-          : `관계에서 급격한 변동보다는 서로의 거리를 존중하며 편안한 신뢰를 쌓아 가는 흐름입니다. `) +
+          ? `올해는 주변과 자연스럽게 이어지는 합 기운이 형성되어 새로운 사람을 만나거나 기존 관계가 한층 가까워지는 계기가 많아요. `
+          : `관계에서 급격한 변동보다는 서로의 거리를 존중하며 편안한 신뢰를 쌓아 가는 흐름이에요. `) +
         (dayClashCount
-          ? '다만 일주(나 자신·배우자궁)와 충이 맞물려 사소한 오해가 커질 수 있으니, 바쁠수록 상대의 입장을 먼저 묻고 대화를 미루지 마세요.'
+          ? '다만 가까운 인연 자리에 부딪힘이 있어 사소한 오해가 커질 수 있으니, 바쁠수록 상대의 입장을 먼저 묻고 대화를 미루지 마세요.'
           : '가까운 사이일수록 고마움과 기대를 분명한 말로 표현할 때 관계가 오래 단단해집니다.'),
-      basis: `일지 ${branches[natal.day.b]} 기준 합·충 및 12운성 ${yInter.stage}`,
+      basis: `일지 ${branches[natal.day.b]} 기준 합·충 · 띠 궁합 및 12운성 ${yInter.stage}`,
     },
     {
       key: 'health',
       title: '건강 · 컨디션운',
       icon: 'spark',
+      tags: [
+        healthMonths.caution.length ? { kind: 'caution', text: `피로주의 ${healthMonths.caution.join('·')}` } : null,
+      ].filter(Boolean),
       body:
         (nInfo.missing.length
-          ? `원국에서 부족한 ${nInfo.missing.map((e) => elements[e]).join('·')} 기운과 관련해 컨디션 기복이 나타나기 쉽습니다. `
-          : `전반적인 기초 체력은 무난하지만, 계절 변화에 따른 리듬 관리가 중요합니다. `) +
-        ELEMENT_HEALTH[nInfo.excess[0] ?? nInfo.missing[0] ?? nInfo.meEl] +
+          ? `타고난 사주에서 비어 있는 ${nInfo.missing.map((e) => elements[e]).join('·')} 기운과 관련해 계절이 바뀔 때 컨디션 기복이 나타나기 쉬워요. `
+          : `전반적인 기초 체력은 무난하지만, 계절 변화에 따른 수면·식사 리듬 관리가 중요해요. `) +
+        ELEMENT_HEALTH[healthTargetEl] +
+        ' ' +
         (yInter.clashes.length || yInter.hyungs.length
-          ? ' 합보다 충·형이 작동하는 시기에는 무리한 야근이나 과격한 운동을 피하고 정기 검진으로 미리 살피는 편이 안전합니다. (건강 안내는 생활 관리 참고용이며 실제 증상이 있으면 전문 진료를 받으세요.)'
-          : ' 규칙적인 수면과 가벼운 유산소 운동을 꾸준히 이어 가면 큰 무리 없이 한 해를 보낼 수 있습니다.'),
-      basis: `원국 오행 편고(${nInfo.excess.length ? elements[nInfo.excess[0]] + ' 과다' : '균형'}${nInfo.missing.length ? ', ' + nInfo.missing.map((e) => elements[e]).join('·') + ' 부족' : ''}) 및 조후(${nInfo.climate})`,
+          ? '변동이 큰 달에는 무리한 야근이나 과격한 운동을 피하고 정기 검진으로 미리 살피는 편이 안전해요. (건강 안내는 생활 참고용이며 실제 증상이 있으면 전문 진료를 받으세요.)'
+          : '규칙적인 수면과 가벼운 유산소 운동을 꾸준히 이어 가면 큰 무리 없이 한 해를 보낼 수 있습니다.'),
+      basis: `오행 균형(${nInfo.missing.length ? nInfo.missing.map((e) => elements[e]).join('·') + ' 부족' : '고른 분포'}${nInfo.unhelpfulExcess.length ? ', ' + nInfo.unhelpfulExcess.map((e) => elements[e]).join('·') + ' 강함' : ''}) 및 계절(${nInfo.climate})`,
     },
     {
       key: 'move',
-      title: '이동 · 변동운',
+      title: '이동 · 이사 · 여행운',
       icon: 'stars',
+      tags: [
+        moveMonths.good.length ? { kind: 'good', text: `이동 길월 ${moveMonths.good.join('·')}` } : null,
+        { kind: 'neutral', text: `도움 방위 ${DIRECTION_BY_EL[nInfo.favorable[0]]}` },
+      ].filter(Boolean),
       body:
         (yInter.clashes.length || yInter.hyungs.length || [2, 5, 8, 11].includes(yearPillar.b)
-          ? `세운의 역마·충·형 기운이 살아나 거주지 이동, 출장, 직무 전환, 새로운 학습 환경 등 움직임이 늘어나는 해입니다. `
-          : `주거나 직장을 급하게 옮기기보다 현재의 터전에서 기반을 다지고 효율을 높이는 쪽이 더 안정적인 해입니다. `) +
+          ? `올해는 움직임과 변화의 기운이 살아나 이사, 출장, 여행, 직무 전환, 새로운 학습 환경 등 자리를 옮길 일이 늘어나기 쉬워요. `
+          : `주거나 직장을 급하게 옮기기보다 현재의 터전에서 기반을 다지고 효율을 높이는 쪽이 더 안정적인 해예요. `) +
         (yInter.clashes.some((x) => x.target === '일주' || x.target === '연주')
-          ? '이사를 하거나 큰 계약을 진행한다면 서류 조건과 일정을 평소보다 꼼꼼히 확인하고, 충이 약해지는 달에 실행하면 순조롭습니다.'
-          : '변화가 필요할 때는 한 번에 모든 것을 바꾸기보다 작은 사전 답사와 준비를 거쳐 단계적으로 움직이세요.'),
-      basis: `세운 지지 ${branches[yearPillar.b]}의 역마·충(${yInter.clashes.length}건)·형(${yInter.hyungs.length}건) 작용`,
+          ? '이사나 큰 계약을 진행한다면 서류 조건과 일정을 평소보다 꼼꼼히 확인하고, 리듬이 높은 달에 실행하면 훨씬 순조롭습니다.'
+          : '변화가 필요할 때는 한 번에 모든 것을 바꾸기보다 작은 사전 답사와 준비를 거쳐 단계적으로 움직여 보세요.'),
+      basis: `세운 지지 ${branches[yearPillar.b]}의 역마·충(${yInter.clashes.length}건)·형(${yInter.hyungs.length}건) · 보완 방위(${DIRECTION_BY_EL[nInfo.favorable[0]]})`,
     },
     {
       key: 'goal',
       title: '목표 · 성취운',
       icon: 'book',
+      tags: [
+        goalMonths.good.length ? { kind: 'good', text: `결실월 ${goalMonths.good.join('·')}` } : null,
+      ].filter(Boolean),
       body:
-        `12운성 '${yInter.stage}'의 기운 아래 ${STAGE_TONE[yInter.stage]} ` +
+        `${STAGE_TONE[yInter.stage]} ` +
         (yHelps
-          ? `특히 원국에 꼭 필요한 ${elements[nInfo.favorable[0]]} 기운이 뒷받침되므로, 오랫동안 준비해 온 프로젝트나 시험, 자격 취득에서 만족스러운 결실을 맺기 좋습니다.`
-          : `단기 성과에 일희일비하기보다 부족한 부분을 채워 가며 중장기 목표의 완성도를 높이는 데 집중하면 하반기로 갈수록 성과가 선명해집니다.`),
+          ? `특히 내 사주에 꼭 필요한 ${yMatched.map((e) => elements[e]).join('·')} 기운이 뒷받침되므로, 오랫동안 준비해 온 프로젝트나 시험, 자격 취득에서 만족스러운 결실을 맺기 좋습니다.`
+          : `단기 성과에 일희일비하기보다 부족한 부분을 채워 가며 중장기 목표의 완성도를 높이는 데 집중하면 하반기로 갈수록 성과가 선명해져요.`),
       basis: `12운성 ${yInter.stage} · 보완 오행(${needLabel}) 부합 여부`,
     },
   ]
@@ -783,30 +948,41 @@ export function yearReport(natal, year, yearPillar, monthlyPillars) {
   const months = monthAnalyses.map((m) => {
     const pName = name(m.pillar)
     const pHan = han(m.pillar)
-    const relText = m.rels.length ? m.rels.join(', ') : '원국과 큰 충·형 없음'
-    const firstSentence =
-      `${josa(m.inter.stemGod, '과', '와')} ${josa(m.inter.branchGod, '이', '가')}(12운성 ${m.inter.stage}) 함께 들어와 ` +
-      (m.helps
-        ? `원국에 필요한 ${elements[nInfo.favorable[0]]} 기운이 보태지므로 계획한 일을 추진하기 좋은 흐름입니다.`
-        : `무리한 확장보다 현재 진행 중인 일의 완성도를 다지며 내실을 챙기기 좋은 달입니다.`)
+    const relText = m.rels.length ? m.rels.join(', ') : '큰 충돌 없이 안정적'
+    const matchedLabel = m.matched.map((e) => elements[e]).join('·')
 
-    const secondSentence = m.inter.clashes.length
-      ? `${m.inter.clashes.map((x) => x.target + ' ' + josa(x.name, '이', '가')).join(', ')} 걸려 일정 변경이나 대인관계 마찰에 유의하고, 중요한 결정은 하루 여유를 두고 내리세요.`
-      : m.inter.sixCombines.length || m.inter.stemCombines.length
-        ? `${josa([...m.inter.stemCombines, ...m.inter.sixCombines].map((x) => x.name).join(', '), '이', '가')} 이루어져 반가운 제안이나 협업, 좋은 인연의 소식이 닿기 쉽습니다.`
-        : m.inter.hyungs.length
-          ? `${m.inter.hyungs.map((x) => x.name).join(', ')}의 영향으로 세세한 조율이 필요하므로 계약·문서와 컨디션 관리를 꼼꼼히 챙기세요.`
-          : `${ELEMENT_DOMAIN[m.inter.transitEl[0]]} 일상 루틴을 안정적으로 이어 가기에 무리가 없습니다.`
+    const firstSentence = m.helps
+      ? MONTH_OPENERS_HELP[m.idx % MONTH_OPENERS_HELP.length](matchedLabel, m.inter.stemGod, m.inter.branchGod)
+      : MONTH_OPENERS_STEADY[m.idx % MONTH_OPENERS_STEADY.length](m.inter.stemGod, m.inter.branchGod, m.inter.stage)
+
+    let secondSentence
+    if (m.inter.clashes.length) {
+      const cText = m.inter.clashes.map((x) => `${x.easy} 자리의 ${x.name}`).join(', ')
+      secondSentence = MONTH_CLASH_LINES[m.idx % MONTH_CLASH_LINES.length](cText)
+    } else if (m.inter.sixCombines.length || m.inter.stemCombines.length) {
+      const combText = [...m.inter.stemCombines, ...m.inter.sixCombines].map((x) => x.name).join(', ')
+      secondSentence = MONTH_COMBINE_LINES[m.idx % MONTH_COMBINE_LINES.length](combText)
+    } else if (m.inter.hyungs.length) {
+      const hText = m.inter.hyungs.map((x) => x.name).join(', ')
+      secondSentence = MONTH_HYUNG_LINES[m.idx % MONTH_HYUNG_LINES.length](hText)
+    } else {
+      secondSentence = `${ELEMENT_DOMAIN[m.inter.transitEl[0]]} 일상 루틴을 차분히 이어 가기에 무리가 없어요.`
+    }
+
+    const level = m.score >= 78 ? '상승' : m.score <= 62 ? '주의' : '안정'
 
     return {
       month: m.month,
       label: m.label,
+      shortLabel: m.shortLabel,
       termRange: m.termRange,
       pillarName: pName,
       pillarHan: pHan,
       stemGod: m.inter.stemGod,
       branchGod: m.inter.branchGod,
       stage: m.inter.stage,
+      score: m.score,
+      level,
       relTag: m.rels.length ? m.rels[0] : '평온',
       body: firstSentence + ' ' + secondSentence,
       basis: `${pName}(${pHan}) · 천간 ${m.inter.stemGod} · 지지 ${m.inter.branchGod}(${m.inter.stage}) · ${relText}`,

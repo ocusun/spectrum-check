@@ -1940,3 +1940,126 @@ dt {
   color: var(--mute) !important;
   margin-bottom: 6px;
 }
+
+/* 경계 근접 안내, 영역 태그, 12개월 리듬 차트, AI 복사 박스 */
+.warning.soft {
+  background: #fbf8f0;
+  border: 1px solid #e4d6b5;
+  border-left: 4px solid var(--gold);
+}
+.dom-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.dom-tags .tag {
+  font-size: 12px;
+  font-weight: 650;
+  padding: 3px 9px;
+  border-radius: 999px;
+  line-height: 1.35;
+}
+.dom-tags .tag.good {
+  background: #e9f4ee;
+  color: #216143;
+}
+.dom-tags .tag.caution {
+  background: #fbeee9;
+  color: #9e3d24;
+}
+.dom-tags .tag.neutral {
+  background: #efeae0;
+  color: #5b4d34;
+}
+.rhythm-wrap {
+  margin: 0 0 18px;
+  padding: 16px 18px 12px;
+  border: 1px solid #e7e2d6;
+  border-radius: 14px;
+  background: #fcfbf8;
+}
+.rhythm-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.rhythm-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.rhythm-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.rhythm-legend i.up { background: #2c7a5b; }
+.rhythm-legend i.mid { background: #b48a46; }
+.rhythm-legend i.down { background: #c4573a; }
+.rhythm-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.rhythm-mid {
+  stroke: #e5dfd0;
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+}
+.rhythm-area {
+  fill: rgba(180, 138, 70, 0.11);
+}
+.rhythm-line {
+  fill: none;
+  stroke: #b48a46;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rhythm-svg .pt.up circle { fill: #2c7a5b; stroke: #fff; stroke-width: 1.5; }
+.rhythm-svg .pt.mid circle { fill: #b48a46; stroke: #fff; stroke-width: 1.5; }
+.rhythm-svg .pt.down circle { fill: #c4573a; stroke: #fff; stroke-width: 1.5; }
+.rhythm-svg .pt-val {
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: #49576a;
+}
+.rhythm-svg .pt-lbl {
+  font-size: 11px;
+  font-weight: 650;
+  fill: #5f6c7b;
+}
+.month-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.month-badge.up { background: #e9f4ee; color: #216143; }
+.month-badge.mid { background: #f3efe4; color: #6c5730; }
+.month-badge.down { background: #fbeee9; color: #9e3d24; }
+.month-card.level-up { border-top: 3px solid #2c7a5b; }
+.month-card.level-down { border-top: 3px solid #c4573a; }
+.copybox {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 500 13.5px/1.6 Suit, monospace;
+  color: var(--ink);
+  background: #faf8f3;
+  resize: vertical;
+  margin-bottom: 10px;
+}

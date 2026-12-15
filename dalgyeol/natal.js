@@ -22,7 +22,7 @@ const dayMasters = [
   ],
   [
     '어두운 창가를 밝히는 등불',
-    '정화(丁火)는 어둠 속에서 책 한 페이지을 밝혀 주는 등불에 비유해요. 작은 표정의 변화나 말끝을 놓치지 않고 그 순간에 어울리는 말을 건네는 섬세함이 담겨 있어요.',
+    '정화(丁火)는 어둠 속에서 책 한 페이지를 밝혀 주는 등불에 비유해요. 작은 표정의 변화나 말끝을 놓치지 않고 그 순간에 어울리는 말을 건네는 섬세함이 담겨 있어요.',
   ],
   [
     '먼 길의 이정표가 되는 산',
@@ -66,8 +66,6 @@ const seasons = [
   '입동부터 대설 전까지, 물이 얼기 시작하는 초겨울',
 ]
 
-// Each season's images read the day element (木火土金水) against that season.
-// These are prompts, not a diagnosis of strength, weakness or a choice of 용신.
 const images = [
   [
     '봄나무가 새순을 내듯, 새로 시작한 일에 꾸준히 시간을 들여 키워 가는 모습이에요.',
@@ -99,7 +97,6 @@ const images = [
   ],
 ]
 
-// 월간의 일하는 태도 + 월지 정기를 활용하는 방법
 const work = {
   비견: [
     '방식을 직접 정하고 한 부분을 온전히 맡을 때 의욕이 나기 쉬워요.',
@@ -143,7 +140,6 @@ const work = {
   ],
 }
 
-// 일지 정기와 다른 지지 사이의 육합·육충은 관계를 돌아보는 소재로만 쓴다.
 const closeness = {
   비견: [
     '가까운 사이에서도 각자의 생활과 선택을 존중해 줄 때 편안할 수 있어요.',
@@ -290,26 +286,30 @@ export function readNatalDetail(natal) {
   const nInfo = analyzeNatal(natal)
   const need = nInfo.favorable.map((e) => elements[e]).join('·')
   const missingText = nInfo.missing.length
-    ? '원국에 드러나지 않은 ' + nInfo.missing.map((e) => elements[e]).join('·') + ' 기운은 생활 습관과 운의 흐름에서 의식적으로 보충하면 좋습니다.'
-    : '다섯 오행이 원국 안에 고루 자리해 한쪽으로 크게 치우치지 않는 편입니다.'
-  const excessText = nInfo.excess.length
-    ? '특히 ' + nInfo.excess.map((e) => elements[e]).join('·') + ' 기운이 강하게 모여 있으므로, 이를 자연스럽게 풀어 주는 ' + need + ' 방향의 활동이 균형을 잡아 줍니다.'
-    : ''
+    ? `타고난 여덟 글자에 ${nInfo.missing.map((e) => elements[e]).join('·')} 기운이 비어 있어, 일상 습관이나 주변 환경에서 이 기운을 의식적으로 챙기면 균형이 좋아져요.`
+    : '다섯 가지 오행이 골고루 들어 있어 한쪽으로 크게 치우치지 않는 안정적인 구성이에요.'
+
+  const excessText = nInfo.unhelpfulExcess.length
+    ? `특히 ${nInfo.unhelpfulExcess.map((e) => elements[e]).join('·')} 기운이 강하게 모여 있으므로, ${need} 방향의 활동으로 에너지를 순환시켜 주면 훨씬 편안해집니다.`
+    : `전체적으로 ${need} 기운을 채워 줄 때 나만의 강점이 가장 자연스럽게 살아나요.`
+
   const dayHidden = HIDDEN_STEMS[natal.day.b]
     .map((s) => '갑을병정무기경신임계'[s] + '(' + god(natal.day.s, s) + ')')
     .join(' · ')
   const voidNames = nInfo.voidBranches.map((b) => branch[b] + '(' + hanja[b] + ')').join('·')
 
+  const energySentence = nInfo.deukryeong
+    ? `태어난 계절의 응원을 든든하게 받는 ${nInfo.strengthEasy} 기질이며, ${nInfo.climateEasy}의 분위기 속에 놓여 있어요.`
+    : `태어난 계절의 흐름 속에서 에너지를 유연하게 쓰는 ${nInfo.strengthEasy} 기질이며, ${nInfo.climateEasy}의 분위기 속에 놓여 있어요.`
+
   return {
-    strength: nInfo.strength,
-    climate: nInfo.climate,
+    strength: nInfo.strengthEasy,
+    climate: nInfo.climateEasy,
     favorable: need,
     stageMonth: nInfo.dayStageMonth,
     stageSelf: nInfo.dayStageSelf,
     voidText: voidNames,
-    summary:
-      `월령 기준 ${nInfo.deukryeong ? '득령(得令)' : '비득령'} 구조의 ${nInfo.strength} 명식이며, 계절 조후는 ${nInfo.climate} 상태입니다. ` +
-      `${missingText} ${excessText}`.trim(),
-    basis: `신강약 ${nInfo.strength}(점수 ${nInfo.score}) · 월지 12운성 ${nInfo.dayStageMonth} · 일지 12운성 ${nInfo.dayStageSelf} · 일지 지장간(${dayHidden}) · 일주 공망(${voidNames})`,
+    summary: `${energySentence} ${missingText} ${excessText}`.trim(),
+    basis: `에너지 강약 ${nInfo.strength}(점수 ${nInfo.score}) · 계절 온도 ${nInfo.climate} · 월지 12운성 ${nInfo.dayStageMonth} · 일지 12운성 ${nInfo.dayStageSelf} · 숨은 기운(${dayHidden}) · 공망(${voidNames})`,
   }
 }

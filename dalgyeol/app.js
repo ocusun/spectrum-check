@@ -1,5 +1,5 @@
-import { icon, almanac, today, pretty, lunar } from './ui.js?v=20261215c'
-import * as ui from './ui.js?v=20261215c'
+import { icon, almanac, today, pretty, lunar } from './ui.js?v=20261215d'
+import * as ui from './ui.js?v=20261215d'
 import { lunarToSolar, solarToLunar } from './lunar.js'
 import { cities } from './korea.js'
 import { pad, charts, addDays, name } from './engine.js'
@@ -416,6 +416,22 @@ document.addEventListener('click', (e) => {
     case 'confirm-save':
       save()
       break
+    case 'copy-ai': {
+      const txt = ui.aiPromptText(variants[active], profile, when)
+      const btn = result.querySelector('[data-act="copy-ai"]')
+      const done = () => {
+        if (!btn) return
+        const prev = btn.innerHTML
+        btn.innerHTML = icon('check') + '복사됨!'
+        setTimeout(() => (btn.innerHTML = prev), 1800)
+      }
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => dialog('AI 상담용 사주 요약', `<textarea class="copybox" readonly rows="10">${txt}</textarea><p class="muted">위 내용을 복사해 Gemini나 ChatGPT에 붙여넣어 보세요.</p>`))
+      } else {
+        dialog('AI 상담용 사주 요약', `<textarea class="copybox" readonly rows="10">${txt}</textarea><p class="muted">위 내용을 복사해 Gemini나 ChatGPT에 붙여넣어 보세요.</p>`)
+      }
+      break
+    }
     case 'print':
       window.print()
       break
