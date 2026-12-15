@@ -521,25 +521,33 @@ const GOD_MONEY = {
   정인: '문서·부동산·장기 적립이나 교육 투자가 어울리는 시기입니다. 당장의 현금 회전보다 자산의 가치를 높이고 지키는 전략이 유리합니다.',
 }
 
+function hasBatchim(word) {
+  if (!word) return false
+  const ch = word.charCodeAt(word.length - 1)
+  if (ch >= 0xac00 && ch <= 0xd7a3) return (ch - 0xac00) % 28 !== 0
+  return false
+}
+const josa = (word, a, b) => word + (hasBatchim(word) ? a : b)
+
 function summarizeRelations(inter) {
   const notes = []
   if (inter.stemCombines.length) {
-    notes.push(inter.stemCombines.map((x) => `${x.target}과 ${x.name}`).join(', '))
+    notes.push(inter.stemCombines.map((x) => `${josa(x.target, '과', '와')} ${x.name}`).join(', '))
   }
   if (inter.stemClashes.length) {
-    notes.push(inter.stemClashes.map((x) => `${x.target}과 ${x.name}`).join(', '))
+    notes.push(inter.stemClashes.map((x) => `${josa(x.target, '과', '와')} ${x.name}`).join(', '))
   }
   if (inter.sixCombines.length) {
-    notes.push(inter.sixCombines.map((x) => `${x.target}과 ${x.name}`).join(', '))
+    notes.push(inter.sixCombines.map((x) => `${josa(x.target, '과', '와')} ${x.name}`).join(', '))
   }
   if (inter.clashes.length) {
-    notes.push(inter.clashes.map((x) => `${x.target}과 ${x.name}`).join(', '))
+    notes.push(inter.clashes.map((x) => `${josa(x.target, '과', '와')} ${x.name}`).join(', '))
   }
   if (inter.trios.length) {
     notes.push(inter.trios.map((x) => `${x.name} ${x.kind}`).join(', '))
   }
   if (inter.hyungs.length) {
-    notes.push(inter.hyungs.map((x) => `${x.target}과 ${x.name}`).join(', '))
+    notes.push(inter.hyungs.map((x) => `${josa(x.target, '과', '와')} ${x.name}`).join(', '))
   }
   if (inter.isVoid) {
     notes.push('일주 기준 공망(空亡) 작용')
@@ -631,7 +639,7 @@ export function yearReport(natal, year, yearPillar, monthlyPillars) {
     `${year}년은 ${yInter.stemGod}의 주제와 ${yInter.branchGod}의 현실적 기반이 함께 움직이는 해입니다. ` +
     `${STAGE_TONE[yInter.stage]} ` +
     (yInter.stemCombines.length
-      ? `천간에서 ${yInter.stemCombines.map((x) => `${x.target}과 ${x.name}`).join(', ')}이 이루어져 새로운 인연이나 계약, 역할 변화가 자연스럽게 찾아올 수 있습니다. `
+      ? `천간에서 ${yInter.stemCombines.map((x) => `${josa(x.target, '과', '와')} ${josa(x.name, '이', '가')}`).join(', ')} 이루어져 새로운 인연이나 계약, 역할 변화가 자연스럽게 찾아올 수 있습니다. `
       : '') +
     (yInter.clashes.length
       ? `지지에 ${yInter.clashes.map((x) => `${x.target}(${x.domain})과 ${x.name}`).join(', ')}이 걸려 기존 환경이나 방식을 다시 점검하고 재편하는 계기가 분명하게 드러납니다. `
@@ -777,15 +785,15 @@ export function yearReport(natal, year, yearPillar, monthlyPillars) {
     const pHan = han(m.pillar)
     const relText = m.rels.length ? m.rels.join(', ') : '원국과 큰 충·형 없음'
     const firstSentence =
-      `${m.inter.stemGod}과 ${m.inter.branchGod}(12운성 ${m.inter.stage})이 함께 들어와 ` +
+      `${josa(m.inter.stemGod, '과', '와')} ${josa(m.inter.branchGod, '이', '가')}(12운성 ${m.inter.stage}) 함께 들어와 ` +
       (m.helps
         ? `원국에 필요한 ${elements[nInfo.favorable[0]]} 기운이 보태지므로 계획한 일을 추진하기 좋은 흐름입니다.`
         : `무리한 확장보다 현재 진행 중인 일의 완성도를 다지며 내실을 챙기기 좋은 달입니다.`)
 
     const secondSentence = m.inter.clashes.length
-      ? `${m.inter.clashes.map((x) => x.target + ' ' + x.name).join(', ')}이 걸려 일정 변경이나 대인관계 마찰에 유의하고, 중요한 결정은 하루 여유를 두고 내리세요.`
+      ? `${m.inter.clashes.map((x) => x.target + ' ' + josa(x.name, '이', '가')).join(', ')} 걸려 일정 변경이나 대인관계 마찰에 유의하고, 중요한 결정은 하루 여유를 두고 내리세요.`
       : m.inter.sixCombines.length || m.inter.stemCombines.length
-        ? `${[...m.inter.stemCombines, ...m.inter.sixCombines].map((x) => x.name).join(', ')}이 이루어져 반가운 제안이나 협업, 좋은 인연의 소식이 닿기 쉽습니다.`
+        ? `${josa([...m.inter.stemCombines, ...m.inter.sixCombines].map((x) => x.name).join(', '), '이', '가')} 이루어져 반가운 제안이나 협업, 좋은 인연의 소식이 닿기 쉽습니다.`
         : m.inter.hyungs.length
           ? `${m.inter.hyungs.map((x) => x.name).join(', ')}의 영향으로 세세한 조율이 필요하므로 계약·문서와 컨디션 관리를 꼼꼼히 챙기세요.`
           : `${ELEMENT_DOMAIN[m.inter.transitEl[0]]} 일상 루틴을 안정적으로 이어 가기에 무리가 없습니다.`
