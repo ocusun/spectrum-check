@@ -1,5 +1,5 @@
-import { icon, almanac, today, pretty, lunar } from './ui.js'
-import * as ui from './ui.js'
+import { icon, almanac, today, pretty, lunar } from './ui.js?v=20261215b'
+import * as ui from './ui.js?v=20261215b'
 import { lunarToSolar, solarToLunar } from './lunar.js'
 import { cities } from './korea.js'
 import { pad, charts, addDays, name } from './engine.js'

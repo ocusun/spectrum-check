@@ -267,13 +267,14 @@ nav button[aria-current]:after {
 }
 em {
   font-style: normal;
-  color: #ffe2a9;
+  color: var(--gold);
 }
 .intro p {
   font-size: clamp(17px, 1.35vw, 21px);
   line-height: 1.78;
-  font-weight: 500;
-  color: #f4f5f7;
+  font-weight: 550;
+  color: #4a5568;
+}
   text-shadow:
     0 1px 7px #020812,
     0 0 24px #000b;

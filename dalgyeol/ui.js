@@ -20,8 +20,8 @@ import {
 import { cities, fromWall, toWall, standardTime } from './korea.js'
 import { solarToLunar } from './lunar.js'
 import { terms } from './terms.js'
-import { readNatal, readNatalDetail } from './natal.js'
-import { fortune, yearReport } from './fortune.js'
+import { readNatal, readNatalDetail } from './natal.js?v=20261215b'
+import { fortune, yearReport } from './fortune.js?v=20261215b'
 
 const paths = {
   bookmark: 'M6 4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 4v17l-6-4-6 4Z',
