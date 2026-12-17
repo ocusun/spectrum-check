@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" width="600" height="480" fill="none" stroke="#1b1a1e" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8">
+  <title>Four friends, each with a different expression</title>
+  <!-- Ground -->
+  <g fill="#25222d" stroke="none">
+    <ellipse cx="164" cy="409" rx="106" ry="7"/>
+    <ellipse cx="434" cy="423" rx="123" ry="7"/>
+    <ellipse cx="293" cy="454" rx="112" ry="8"/>
+  </g>
+  <!-- The quiet reader -->
+  <g transform="rotate(12 335 215)">
+    <rect x="232" y="31" width="211" height="350" rx="105.5" fill="#ae9bff"/>
+    <g fill="#fffdf7">
+      <circle cx="285" cy="143" r="39.5"/><circle cx="382" cy="143" r="39.5"/>
+    </g>
+    <path d="M325 141Q333 135 342 141M246 137l-13-5M422 137l20-7" stroke-width="5"/>
+    <g fill="#1b1a1e" stroke="none">
+      <ellipse cx="274" cy="147" rx="8.8" ry="15.6"/><ellipse cx="370" cy="147" rx="8.8" ry="15.6"/>
+    </g>
+    <path d="M326 184q9 10 18 0" stroke-width="4.3"/>
+    <path d="M271 88q8-7 18-6M383 80q13-3 20 4"/>
+  </g>
+  <!-- The bouncing sun -->
+  <g transform="translate(171 262) rotate(-14)">
+    <path d="M-37-111L-9-154Q0-168 10-153L38-110L89-128Q106-134 103-116L98-66L147-50Q164-44 151-31L115 5L147 45Q158 60 141 64L89 75L92 128Q92 145 76 137L29 113L-4 153Q-15 165-23 150L-46 107L-97 122Q-114 127-111 110L-102 59L-151 38Q-167 31-153 19L-114-14L-143-58Q-153-73-135-75L-84-81L-81-133Q-80-150-65-141Z" fill="#ffd34e"/>
+    <g transform="translate(-16 -20)">
+    <g stroke="none" fill="#1b1a1e">
+      <ellipse cx="-28" cy="-25" rx="9" ry="18"/><ellipse cx="35" cy="-25" rx="9" ry="18"/>
+    </g>
+    <path d="M-36 9C-20 42 24 44 46 9" stroke-width="5"/>
+    <path d="M-46 13l14-9M42 5l11 9" stroke-width="4"/>
+    <path d="M-68-2l-7 10M-56 1l-6 9M67-1l-7 10M79-2l-7 10" stroke="#f18b49" stroke-width="5"/>
+  </g>
+  </g>
+  <!-- The curious mountain -->
+  <g transform="rotate(6 463 324)">
+    <path d="M403 242C425 189 469 188 499 241L562 356Q600 419 525 419H391C338 419 320 391 344 349Z" fill="#72d8b4"/>
+    <path d="M418 313q12-27 25 0M485 313q12-27 25 0" stroke-width="5"/>
+    <path d="M450 337q12 18 27 0" stroke-width="4.7"/>
+    <g fill="#ff987e" stroke="none"><ellipse cx="412" cy="338" rx="14" ry="8"/><ellipse cx="514" cy="338" rx="14" ry="8"/></g>
+  </g>
+  <!-- The playful flower -->
+  <g transform="translate(285 350) rotate(7)">
+    <path d="M-42-77C-35-127 29-131 42-81C83-111 132-67 95-20C149-12 138 54 86 53C103 104 43 128 15 83C-9 132-76 113-68 62C-124 70-139 6-91-14C-134-54-87-107-42-77Z" fill="#ff846c"/>
+    <path d="M-55-14l18 7-18 9" stroke-width="5.8"/>
+    <ellipse cx="24" cy="-9" rx="8.5" ry="15" stroke="none" fill="#1b1a1e"/>
+    <path d="M-35 17Q-7 25 21 15C22 59-32 59-35 17Z" fill="#1b1a1e"/>
+    <path d="M-25 37Q-6 23 12 37C2 50-17 50-25 37Z" fill="#ffb4ca" stroke-width="2.5"/>
+  </g>
+  <!-- Marginalia -->
+  <path d="M164 54q24-42 50-21c19 17-26 39-23 13 4-29 53-28 65 10" stroke-width="3.7"/>
+  <path d="M515 79l9-24m8 39 24-14m-19 34 21 1M42 135l-23-10m42-4-11-24" stroke-width="4.5"/>
+  <path d="M93 44q-3 31-30 35 28 5 30 34 5-30 30-34-26-4-30-35Z" fill="#af9cff" stroke-width="3.4"/>
+  <path d="M547 175q-3 25-25 30 22 3 25 28 4-26 25-28-22-4-25-30Z" fill="#ffcf40" stroke-width="3.4"/>
+  <path d="M29 334q-2 19-19 22 17 3 19 21 4-18 18-21-16-4-18-22ZM490 442q-2 12-15 15 13 1 15 14 2-13 14-14-12-2-14-15Z" fill="#1b1a1e" stroke-width="3"/>
+  <g fill="#1b1a1e" stroke="none"><circle cx="153" cy="443" r="4.5"/><circle cx="576" cy="256" r="4"/><circle cx="219" cy="80" r="4"/></g>
+</svg>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fffdf7" />
+    <meta name="referrer" content="no-referrer" />
+    <title>K-Personality | What shape is your personality?</title>
+    <meta
+      name="description"
+      content="What shape is your personality? K-Personality is a Korean personality test that pairs your 16-type result with the Big Five — overlay your personality graph with a friend’s."
+    />
+    <meta property="og:title" content="What shape is your personality? · K-Personality" />
+    <meta
+      property="og:description"
+      content="Meet your 16-type and Big Five results in about 3 minutes. Compare them with a friend."
+    />
+    <meta property="og:image" content="https://ocusun.github.io/spectrum-check/assets/cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="What shape is your personality? A combined 16-type and Big Five personality test" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="./assets/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css?v=3" />
+    <script type="module" src="./js/app.js?v=3"></script>
+  </head>
+  <body>
+    <header class="top wrap">
+      <a class="brand" href="./" data-act="home"
+        ><img alt="" src="./assets/mark.svg" width="39" height="39" />K-Personality</a
+      >
+      <nav aria-label="Main menu">
+        <div class="test-entries">
+          <button data-act="start" class="entry-basic">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+              <rect x="8" y="2" width="8" height="5" rx="2" />
+              <path d="m8.5 14 2.4 2.5 5-5.5" /></svg
+            >Basic test
+          </button>
+          <button data-act="discover" class="entry-deep">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.5" />
+              <path d="m15.5 15.5 6 6M10 7v6m-3-3h6" /></svg
+            >Deep dives
+          </button>
+        </div>
+        <button data-act="history" class="outlined history-button">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+            <path d="M3 10a9 9 0 1 1 2.5 8.5M3 4v6h6M12 7v5l3 2" /></svg
+          >My history
+        </button>
+      </nav>
+    </header>
+    <main id="app" class="wrap" tabindex="-1">
+      <section class="hero">
+        <div class="headline">
+          <div class="eyebrow">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M10 1v18M1 10h18M3.5 3.5l13 13m-13 0 13-13"
+                stroke="currentColor"
+                stroke-width="3.4"
+              />
+            </svg>
+            16 types × Big Five
+          </div>
+          <h1>
+            What shape is<br />your
+            <span class="brush"
+              >personality<svg viewBox="0 0 156 20" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  fill="#ab95ff"
+                  d="M6 9Q58-4 149 3Q156 4 151 10Q145 16 141 15Q80 9 5 19Q-4 17 6 9Z"
+                /></svg></span
+            >?
+          </h1>
+        </div>
+        <img
+          class="friends"
+          src="./assets/friends.svg"
+          alt="Friends shaped like sunshine, a flower, a mountain, and a rounded pillar gathered together, smiling."
+          width="600"
+          height="480"
+          fetchpriority="high"
+        />
+        <div class="intro">
+          <p>
+            A Korean personality test pairing 16 personality types with the Big Five, all in one go.<br />Discover familiar sides of yourself — and a few surprising twists.
+          </p>
+          <div id="invitation"></div>
+          <button class="primary start" data-act="start">
+            Start the basic test
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <path d="M3 12h17M13 4l8 8-8 8" />
+            </svg>
+          </button>
+          <div class="facts">
+            <span
+              ><svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 6.5V12l3 2" /></svg
+              >About 3 min</span
+            >
+            <span>36–44 questions</span><span>Free, no sign-up</span>
+          </div>
+        </div>
+      </section>
+      <section class="features" aria-label="Choose a test">
+        <button class="feature lilac" data-act="start">
+          <svg viewBox="0 0 84 84" aria-hidden="true">
+            <g transform="rotate(-9 42 42)" fill="#fffef7">
+              <path d="M42 5 80 33 65 76H19L4 33Z" />
+              <path
+                d="M42 5v38l38-10M42 43 65 76M42 43 19 76M42 43 4 33"
+                stroke-width="1.6"
+                stroke="#9a90ac"
+              />
+              <path d="M42 17 64 37 61 69 29 60 13 35Z" fill="#ac95ff" fill-opacity=".8" />
+              <circle cx="42" cy="17" r="4" />
+              <circle cx="64" cy="37" r="4" />
+              <circle cx="61" cy="69" r="4" />
+              <circle cx="29" cy="60" r="4" />
+              <circle cx="13" cy="35" r="4" />
+            </g>
+          </svg>
+          <span><strong>Basic test</strong>16 types and the Big Five</span>
+        </button>
+        <button class="feature gold" data-act="discover">
+          <svg viewBox="0 0 84 84" aria-hidden="true">
+            <path d="m52 53 22 22" stroke-width="15" />
+            <path d="m52 53 22 22" stroke="#ff9075" stroke-width="9.5" />
+            <circle cx="33.5" cy="33.5" r="28" fill="#ffae84" />
+            <circle cx="33.5" cy="33.5" r="21" fill="#fffef7" />
+            <path
+              d="M33 19q1 12 13 14-12 2-13 14-2-12-13-14 11-2 13-14Z"
+              fill="#ffce50"
+              stroke-width="2.3"
+            />
+            <path d="m60 13 6-8m0 16 11-4M14 61l-7 7m15-3-3 10" />
+          </svg>
+          <span><strong>Deep dives</strong>Choose from 11 topics</span>
+        </button>
+        <button class="feature mint" data-act="retake">
+          <svg viewBox="0 0 84 84" aria-hidden="true">
+            <g transform="rotate(9 42 42)">
+              <rect x="9" y="15" width="66" height="59" rx="9" fill="#fffef7" />
+              <path d="M9 32v-8q0-9 9-9h48q9 0 9 9v8Z" fill="#6ed6ad" />
+              <path d="M25 9v12m34-12v12" stroke-width="5" />
+              <path d="M30 52a12 12 0 1 1 3 10M29 43v10h10" stroke-width="3.7" />
+            </g>
+          </svg>
+          <span><strong>Retake</strong>Compare with your previous result</span>
+        </button>
+      </section>
+      <noscript>Please enable JavaScript in your browser to start the test.</noscript>
+    </main>
+    <footer class="wrap">
+      <span>© K-Personality</span>
+      <div>
+        <button data-act="about">About the test</button><button data-act="privacy">Privacy</button>
+      </div>
+    </footer>
+    <dialog id="modal" aria-labelledby="modal-title"></dialog>
+    <div id="status" role="status"></div>
+  </body>
+</html>
